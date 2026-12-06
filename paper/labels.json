@@ -1,0 +1,79 @@
+{
+  "labels": {
+    "def:dvd": {
+      "page": 1,
+      "number": "2.1",
+      "anchor": "theorem.2.1"
+    },
+    "def:gcd": {
+      "page": 2,
+      "number": "3.2",
+      "anchor": "theorem.3.2"
+    },
+    "def:prime": {
+      "page": 1,
+      "number": "2.2",
+      "anchor": "theorem.2.2"
+    },
+    "lem:bezout": {
+      "page": 2,
+      "number": "3.5",
+      "anchor": "theorem.3.5"
+    },
+    "lem:division": {
+      "page": 2,
+      "number": "3.1",
+      "anchor": "theorem.3.1"
+    },
+    "lem:euclid": {
+      "page": 3,
+      "number": "4.3",
+      "anchor": "theorem.4.3"
+    },
+    "lem:prime-factor": {
+      "page": 2,
+      "number": "4.1",
+      "anchor": "theorem.4.1"
+    },
+    "sec:fta": {
+      "page": 2,
+      "number": "4",
+      "anchor": "section.4"
+    },
+    "sec:gcd": {
+      "page": 2,
+      "number": "3",
+      "anchor": "section.3"
+    },
+    "sec:lean": {
+      "page": 3,
+      "number": "5",
+      "anchor": "section.5"
+    },
+    "sec:prelim": {
+      "page": 1,
+      "number": "2",
+      "anchor": "section.2"
+    },
+    "thm:exists": {
+      "page": 2,
+      "number": "4.2",
+      "anchor": "theorem.4.2"
+    },
+    "thm:fta": {
+      "page": 1,
+      "number": "1.1",
+      "anchor": "theorem.1.1"
+    },
+    "thm:gcd": {
+      "page": 2,
+      "number": "3.4",
+      "anchor": "theorem.3.4"
+    },
+    "thm:unique": {
+      "page": 3,
+      "number": "4.4",
+      "anchor": "theorem.4.4"
+    }
+  }
+}

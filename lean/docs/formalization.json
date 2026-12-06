@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "library": "Demo",
+  "sourcesHash": "38f8638d58aa9ecb6547114e85529440bbccc5b03921e308b69c7f0910dfb1cb",
+  "comparator": {
+    "fresh": true,
+    "checkedAt": "2026-12-06",
+    "sandbox": "passthrough",
+    "configs": [
+      {
+        "id": "gcd",
+        "file": "comparator/gcd.json",
+        "challenge": "Challenge.Gcd",
+        "solution": "Solution.Gcd",
+        "theorems": [
+          "Demo.gcd_greatest"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  "declarations": {
+    "Demo.IsPrime": {
+      "keyword": "def",
+      "status": "proved",
+      "config": null,
+      "statement": "def IsPrime (p : Nat) : Prop",
+      "doc": "A natural number `p` is prime if `p ≥ 2` and its only divisors are `1` and `p`.",
+      "occurrences": [
+        {
+          "file": "Demo/Defs.lean",
+          "line": 11,
+          "sorry": false
+        }
+      ]
+    },
+    "Demo.bezout": {
+      "keyword": "theorem",
+      "status": "stated",
+      "config": null,
+      "statement": "theorem bezout (a b : Nat) :\n    ∃ x y : Int, (a : Int) * x + (b : Int) * y = (Nat.gcd a b : Int)",
+      "doc": "**Lemma (Bézout).** There are integers `x`, `y` with `a x + b y = gcd a b`.",
+      "occurrences": [
+        {
+          "file": "Challenge/Euclid.lean",
+          "line": 11,
+          "sorry": true
+        }
+      ]
+    },
+    "Demo.euclid_lemma": {
+      "keyword": "theorem",
+      "status": "stated",
+      "config": null,
+      "statement": "theorem euclid_lemma (p a b : Nat) (hp : IsPrime p) (h : p ∣ a * b) : p ∣ a ∨ p ∣ b",
+      "doc": "**Lemma (Euclid).** A prime that divides a product divides one of the factors.",
+      "occurrences": [
+        {
+          "file": "Challenge/Euclid.lean",
+          "line": 16,
+          "sorry": true
+        }
+      ]
+    },
+    "Demo.exists_prime_factor": {
+      "keyword": "theorem",
+      "status": "proved",
+      "config": null,
+      "statement": "theorem exists_prime_factor : ∀ n : Nat, 2 ≤ n → ∃ p, IsPrime p ∧ p ∣ n",
+      "doc": "Every natural number `n ≥ 2` has a prime divisor.",
+      "occurrences": [
+        {
+          "file": "Demo/Prime.lean",
+          "line": 9,
+          "sorry": false
+        }
+      ]
+    },
+    "Demo.gcd_greatest": {
+      "keyword": "theorem",
+      "status": "certified",
+      "config": "gcd",
+      "statement": "theorem gcd_greatest (a b : Nat) :\n    (Nat.gcd a b ∣ a ∧ Nat.gcd a b ∣ b) ∧ ∀ d : Nat, d ∣ a → d ∣ b → d ∣ Nat.gcd a b",
+      "doc": "**Theorem (greatest common divisor).** `gcd a b` divides `a` and `b`, and every common\ndivisor of `a` and `b` divides `gcd a b`.",
+      "occurrences": [
+        {
+          "file": "Challenge/Gcd.lean",
+          "line": 13,
+          "sorry": true
+        },
+        {
+          "file": "Solution/Gcd.lean",
+          "line": 11,
+          "sorry": false
+        }
+      ]
+    }
+  },
+  "nodes": {
+    "dvd": {
+      "status": "library"
+    },
+    "prime": {
+      "status": "proved"
+    },
+    "strong-induction": {
+      "status": "library"
+    },
+    "division": {
+      "status": "library"
+    },
+    "gcd": {
+      "status": "library"
+    },
+    "example-gcd": {
+      "status": "informal"
+    },
+    "gcd-greatest": {
+      "status": "certified"
+    },
+    "bezout": {
+      "status": "stated"
+    },
+    "exists-prime-factor": {
+      "status": "proved"
+    },
+    "euclid-lemma": {
+      "status": "stated"
+    },
+    "factor-exists": {
+      "status": "planned"
+    },
+    "factor-unique": {
+      "status": "planned"
+    },
+    "fta": {
+      "status": "planned"
+    }
+  },
+  "sorries": [
+    {
+      "file": "Challenge/Euclid.lean",
+      "line": 13
+    },
+    {
+      "file": "Challenge/Euclid.lean",
+      "line": 17
+    },
+    {
+      "file": "Challenge/Gcd.lean",
+      "line": 15
+    }
+  ],
+  "counts": {
+    "certified": 1,
+    "proved": 2,
+    "stated": 2,
+    "planned": 3,
+    "library": 4,
+    "informal": 1
+  }
+}

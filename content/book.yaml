@@ -1,0 +1,50 @@
+# 正文（书）的目录：部分 → 章 → 节。左侧目录、章节编号、面包屑、上一节与下一节都由它生成。
+#
+# 一节是下面两种之一：
+#   - 节点 id（content/nodes.yaml）。页面先显示节点的陈述，再显示 content/book/<id>.md 的正文；
+#     正文还没写时，页面只有陈述、依赖与出处，并注明尚未成文。
+#   - { page: <名字>, title: { zh, en } }：不对应节点的散文页，正文在 content/book/<名字>.md。
+#
+# 每个节点至多出现一次。没有编入目录的节点仍有自己的页面，检查脚本会把它们列出来。
+# 英文正文放在 content/en/book/ 下的同名文件，缺的回退到中文。
+
+intro:
+  page: intro
+  title: { zh: 导言, en: Introduction }
+
+parts:
+  - id: preliminaries
+    title: { zh: 预备知识, en: Preliminaries }
+    chapters:
+      - id: divisibility
+        title: { zh: 整除与素数, en: Divisibility and primes }
+        intro:
+          zh: 本章固定全书使用的两个概念：整除与素数。再加一条推理工具，强归纳法，后面两个存在性证明都靠它。
+          en: This chapter fixes the two notions used throughout, divisibility and primes, together with one tool of reasoning, strong induction, on which both existence proofs below rest.
+        sections: [dvd, prime, strong-induction]
+      - id: gcd
+        title: { zh: 最大公因数, en: The greatest common divisor }
+        intro:
+          zh: 本章从带余除法出发，用辗转相除定义最大公因数，证明它确实是“最大”的公因数，再导出 Bézout 等式。Bézout 等式是下一部分 Euclid 引理的关键。
+          en: Starting from division with remainder, this chapter defines the greatest common divisor by the Euclidean algorithm, proves that it is indeed the greatest common divisor, and derives Bézout's identity, the key to Euclid's lemma in the next part.
+        sections: [division, gcd, example-gcd, gcd-greatest, bezout]
+
+  - id: main
+    title: { zh: 算术基本定理, en: The fundamental theorem of arithmetic }
+    chapters:
+      - id: route
+        title: { zh: 证明的路线, en: The route of the proof }
+        sections:
+          - { page: route, title: { zh: 两半各用什么, en: What each half uses } }
+      - id: existence
+        title: { zh: 分解的存在, en: Existence of the factorization }
+        intro:
+          zh: 存在性只用素数的定义和强归纳法：先证每个 \(n\ge2\) 有素因数，再把它除掉，对商归纳。
+          en: Existence uses only the definition of a prime and strong induction. First every \(n\ge2\) has a prime divisor; divide by it and apply induction to the quotient.
+        sections: [exists-prime-factor, factor-exists]
+      - id: uniqueness
+        title: { zh: 分解的唯一, en: Uniqueness of the factorization }
+        intro:
+          zh: 唯一性靠 Euclid 引理：素数整除一个乘积，就整除其中一个因子。它把两个分解里的素数逐个配对。
+          en: Uniqueness rests on Euclid's lemma, that a prime dividing a product divides one of the factors. It pairs off the primes of two factorizations one at a time.
+        sections: [euclid-lemma, factor-unique, fta]

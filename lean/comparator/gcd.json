@@ -1,0 +1,13 @@
+{
+    "challenge_module": "Challenge.Gcd",
+    "solution_module": "Solution.Gcd",
+    "theorem_names": [
+        "Demo.gcd_greatest"
+    ],
+    "permitted_axioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+    ],
+    "enable_nanoda": false
+}

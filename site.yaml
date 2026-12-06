@@ -1,0 +1,31 @@
+# 站点配置。字段说明见 .claude/skills/formalization-site/references/data-model.md。
+
+slug: math-formalization-template
+repository: OmniCAS/math-formalization-template   # GitHub 仓库；Lean 源码与论文的直链由它生成
+branch: main
+port: 10376                                        # 本地预览端口
+languages: [zh, en]                                # 第一个是默认语言
+
+title:
+  zh: 算术基本定理
+  en: The fundamental theorem of arithmetic
+tagline:
+  zh: 形式化模板 · 示例
+  en: Formalization template · demo
+
+# 首页：主定理的节点 id，它的陈述显示在首页最上面。
+goal: fta
+
+# 首页：这是什么，一段话。
+about:
+  zh: |-
+    这是数学形式化网站模板自带的示例：把“每个大于 1 的自然数都能唯一地写成素数的乘积”这条定理一步步写成 Lean。示例故意停在半路：最大公因数的刻画已经通过 comparator 认证，Bézout 等式与 Euclid 引理只写了陈述，分解的存在与唯一还没有开始。把内容换成你的问题，这个站就是你的进展看板，做完之后是一本可读的书。
+  en: |-
+    This is the demo that ships with the formalization site template: the theorem that every natural number greater than 1 is a product of primes in exactly one way, written in Lean step by step. The demo deliberately stops half way: the characterization of the greatest common divisor is certified by comparator, Bézout's identity and Euclid's lemma are only stated, and existence and uniqueness of the factorization have not been started. Replace the content with your problem and the site is your progress board, and a readable book once the work is done.
+
+# 首页：主线，从前置结论走到主定理的几步（节点 id，按顺序）。
+mainline: [gcd-greatest, bezout, euclid-lemma, factor-exists, factor-unique, fta]
+
+lean:
+  dir: lean          # Lean 工程所在目录
+  library: Demo      # 库名（lakefile 里的 name）

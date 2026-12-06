@@ -1,0 +1,44 @@
+# 文献。字段说明见 .claude/skills/formalization-site/references/data-model.md。
+#
+#   id        节点的 sources 用它引用
+#   role      own（本项目的论文）| source（被形式化的原文）| reference（参考文献）
+#   cite      正文与卡片里显示的简称
+#   file      站内托管的 PDF 文件名（public/papers/<file>）；null 表示只有书目信息
+#   sha256    托管的外来 PDF 的校验和（npm run papers -- <目录> 复制并核对）；own 不需要
+#   source    仅 own：仓库里的 PDF 路径，构建时复制为 public/papers/<file>
+#   license   托管 PDF 的许可证；外来 PDF 只有许可证允许时才托管，否则只给链接
+
+papers:
+  - id: site-paper
+    role: own
+    cite: { zh: 本项目论文, en: This project's paper }
+    title: "The fundamental theorem of arithmetic: a formalization blueprint"
+    authors: "OmniCAS/math-formalization-template"
+    venue:
+      zh: 由仓库中的 paper/main.tex 编译，随论文更新
+      en: Compiled from paper/main.tex in the repository; updated with the paper
+    url: "https://github.com/OmniCAS/math-formalization-template/tree/main/paper"
+    source: paper/main.pdf
+    file: site-paper.pdf
+    license: CC BY 4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+
+  - id: euclid
+    role: source
+    cite: { zh: Euclid《几何原本》, en: "Euclid, Elements" }
+    title: "The Thirteen Books of Euclid's Elements, Vol. 2 (Books III–IX)"
+    authors: "Euclid; translated with introduction and commentary by T. L. Heath"
+    venue: "2nd ed., Cambridge University Press, 1926"
+    year: 1926
+    url: null
+    file: null
+
+  - id: hardy-wright
+    role: reference
+    cite: { zh: Hardy–Wright, en: Hardy–Wright }
+    title: "An Introduction to the Theory of Numbers"
+    authors: "G. H. Hardy, E. M. Wright"
+    venue: "6th ed., Oxford University Press, 2008"
+    year: 2008
+    url: null
+    file: null

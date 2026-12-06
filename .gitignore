@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+__pycache__/
+# PDFs served by the site are copied in at build time (npm run papers); see README.
+public/papers/*.pdf
+# TeX intermediates
+paper/build/

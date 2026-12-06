@@ -1,0 +1,197 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Every statement carries a \label. The same name is written in the `label` field of the
+% corresponding node in content/nodes.yaml; `npm run paper` reads the page of each label from the
+% aux file, and the site links the node to that page.
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title[The fundamental theorem of arithmetic]{The fundamental theorem of arithmetic:\\ a formalization blueprint}
+\author{OmniCAS/math-formalization-template}
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+This note is the demo paper of the formalization site template. It gives the classical proof that
+every natural number $n \ge 2$ is a product of primes in exactly one way, arranged as the list of
+statements that the accompanying Lean project formalizes one by one. The last section records
+which of them are written in Lean and which are certified.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Throughout, numbers are natural numbers $0, 1, 2, \dots$ unless said otherwise. The result is the
+following.
+
+\begin{theorem}[Fundamental theorem of arithmetic]\label{thm:fta}
+Every natural number $n \ge 2$ is a product of primes, and the product is unique up to the order of
+the factors.
+\end{theorem}
+
+The proof has two halves that use different tools. Existence (Theorem~\ref{thm:exists}) needs only
+the definition of a prime and strong induction. Uniqueness (Theorem~\ref{thm:unique}) rests on
+Euclid's lemma (Lemma~\ref{lem:euclid}), which in turn is derived from B\'ezout's identity
+(Lemma~\ref{lem:bezout}), a by-product of the Euclidean algorithm. Section~\ref{sec:gcd} treats the
+greatest common divisor, Section~\ref{sec:fta} the two halves, and Section~\ref{sec:lean} the state
+of the formalization. The statements go back to Books VII and IX of Euclid's
+\emph{Elements}~\cite{euclid}; a modern account is in Hardy and Wright~\cite{hardywright}.
+
+\section{Divisibility and primes}\label{sec:prelim}
+
+\begin{definition}[Divisibility]\label{def:dvd}
+Let $a, b$ be natural numbers. We say that $a$ \emph{divides} $b$, and write $a \mid b$, if
+$b = ac$ for some natural number $c$.
+\end{definition}
+
+Divisibility is reflexive and transitive, every number divides $0$, and if $a \mid b$ with $b > 0$
+then $1 \le a \le b$. If $d \mid a$ and $d \mid b$ then $d \mid ax + by$ for all integers $x, y$ for
+which $ax + by \ge 0$.
+
+\begin{definition}[Prime]\label{def:prime}
+A natural number $p$ is \emph{prime} if $p \ge 2$ and the only divisors of $p$ are $1$ and $p$.
+\end{definition}
+
+\section{The greatest common divisor}\label{sec:gcd}
+
+\begin{lemma}[Division with remainder]\label{lem:division}
+For natural numbers $a$ and $b > 0$ there is a unique pair of natural numbers $q, r$ with
+$a = bq + r$ and $r < b$.
+\end{lemma}
+
+\begin{proof}
+Existence is by strong induction on $a$. If $a < b$, take $q = 0$ and $r = a$. Otherwise
+$a - b < a$, so $a - b = bq' + r$ with $r < b$, and $a = b(q' + 1) + r$. For uniqueness, let
+$bq + r = bq' + r'$ with $r, r' < b$ and $q \le q'$. Then $b(q' - q) = r - r' < b$, so $q' = q$ and
+therefore $r = r'$.
+\end{proof}
+
+We write $a \bmod b$ for the remainder $r$.
+
+\begin{definition}[Greatest common divisor]\label{def:gcd}
+The number $\gcd(a, b)$ is defined by the Euclidean algorithm:
+\[
+  \gcd(0, b) = b, \qquad \gcd(a, b) = \gcd(b \bmod a,\ a) \quad (a > 0).
+\]
+The recursion ends because $b \bmod a < a$.
+\end{definition}
+
+\begin{example}
+Since $252 = 2 \cdot 105 + 42$, $105 = 2 \cdot 42 + 21$ and $42 = 2 \cdot 21$, we get
+$\gcd(105, 252) = \gcd(42, 105) = \gcd(21, 42) = \gcd(0, 21) = 21$.
+\end{example}
+
+\begin{theorem}[Characterization of the greatest common divisor]\label{thm:gcd}
+For all natural numbers $a, b$:
+\begin{enumerate}
+\item $\gcd(a, b) \mid a$ and $\gcd(a, b) \mid b$;
+\item if $d \mid a$ and $d \mid b$, then $d \mid \gcd(a, b)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By strong induction on $a$. If $a = 0$ then $\gcd(a, b) = b$, which divides $0$ and $b$, and (2)
+is its own hypothesis. Let $a > 0$, write $b = aq + r$ with $r = b \bmod a < a$, and put
+$g = \gcd(r, a) = \gcd(a, b)$. By induction $g \mid r$ and $g \mid a$, hence $g \mid aq + r = b$.
+If $d \mid a$ and $d \mid b$, then $d \mid b - aq = r$, and by induction $d \mid g$.
+\end{proof}
+
+\begin{lemma}[B\'ezout's identity]\label{lem:bezout}
+For all natural numbers $a, b$ there are integers $x, y$ with $ax + by = \gcd(a, b)$.
+\end{lemma}
+
+\begin{proof}
+By strong induction on $a$. If $a = 0$, take $x = 0$ and $y = 1$. Let $a > 0$ and $b = aq + r$ with
+$r = b \bmod a < a$. By induction there are integers $x', y'$ with
+$rx' + ay' = \gcd(r, a) = \gcd(a, b)$. Substituting $r = b - aq$ gives
+$a(y' - qx') + bx' = \gcd(a, b)$.
+\end{proof}
+
+\section{The fundamental theorem}\label{sec:fta}
+
+\begin{lemma}[Existence of a prime divisor]\label{lem:prime-factor}
+Every natural number $n \ge 2$ has a prime divisor.
+\end{lemma}
+
+\begin{proof}
+By strong induction on $n$. If $n$ is prime, it is its own prime divisor. Otherwise $n$ has a
+divisor $d$ with $d \ne 1$ and $d \ne n$. Since $n > 0$ we have $1 \le d \le n$, so $2 \le d < n$.
+By induction $d$ has a prime divisor $p$, and $p \mid d \mid n$.
+\end{proof}
+
+\begin{theorem}[Existence]\label{thm:exists}
+Every natural number $n \ge 2$ is a product of finitely many primes.
+\end{theorem}
+
+\begin{proof}
+By strong induction on $n$. By Lemma~\ref{lem:prime-factor} there is a prime $p$ with $n = pm$. If
+$m = 1$ then $n = p$. Otherwise $2 \le m < n$, so $m$ is a product of primes by induction, and so
+is $n = pm$.
+\end{proof}
+
+\begin{lemma}[Euclid's lemma]\label{lem:euclid}
+Let $p$ be a prime. If $p \mid ab$, then $p \mid a$ or $p \mid b$.
+\end{lemma}
+
+\begin{proof}
+Suppose $p \nmid a$. By Theorem~\ref{thm:gcd} the number $\gcd(p, a)$ divides $p$, so it is $1$ or
+$p$; it also divides $a$, and $p \nmid a$, so $\gcd(p, a) = 1$. By Lemma~\ref{lem:bezout} there are
+integers $x, y$ with $px + ay = 1$. Multiplying by $b$ gives $pbx + aby = b$. The prime $p$ divides
+both terms on the left, the second because $p \mid ab$. Hence $p \mid b$.
+\end{proof}
+
+\begin{theorem}[Uniqueness]\label{thm:unique}
+Let $p_1 \cdots p_r = q_1 \cdots q_s$, where all $p_i$ and $q_j$ are prime. Then $r = s$ and, after
+reordering the $q_j$, $p_i = q_i$ for every $i$.
+\end{theorem}
+
+\begin{proof}
+By induction on $r$. If $r = 0$ the product is $1$; a product of $s \ge 1$ primes is at least $2$,
+so $s = 0$. Let $r \ge 1$. Then the product is at least $2$, so $s \ge 1$. The prime $p_r$ divides
+$q_1 \cdots q_s$, and by Lemma~\ref{lem:euclid}, applied $s - 1$ times, $p_r \mid q_j$ for some $j$.
+Since $q_j$ is prime and $p_r \ne 1$, $p_r = q_j$. Reorder so that $j = s$ and cancel:
+$p_1 \cdots p_{r-1} = q_1 \cdots q_{s-1}$. The claim follows by induction.
+\end{proof}
+
+Theorem~\ref{thm:fta} is the conjunction of Theorems~\ref{thm:exists} and~\ref{thm:unique}.
+
+\section{The formalization}\label{sec:lean}
+
+The Lean project is in the directory \texttt{lean/} of the repository; it uses the Lean core
+library only. The trusted definitions are in \texttt{Demo/Defs.lean}: the predicate
+\texttt{IsPrime} of Definition~\ref{def:prime}. Divisibility, division with remainder and
+$\gcd$ are those of the core library, where $\gcd$ is defined by the recursion of
+Definition~\ref{def:gcd}.
+
+At the time of writing, Theorem~\ref{thm:gcd} is proved and checked by
+\texttt{comparator}: the statement is \texttt{Demo.gcd\_greatest} in
+\texttt{Challenge/Gcd.lean} and its proof is in \texttt{Solution/Gcd.lean}.
+Lemma~\ref{lem:prime-factor} is proved (\texttt{Demo.exists\_prime\_factor}) and not yet submitted
+to \texttt{comparator}. Lemmas~\ref{lem:bezout} and~\ref{lem:euclid} are stated in
+\texttt{Challenge/Euclid.lean} without proof. Theorems~\ref{thm:exists}, \ref{thm:unique}
+and~\ref{thm:fta} are not yet written in Lean. The site built from the repository shows the current
+state of every statement.
+
+\begin{thebibliography}{9}
+\bibitem{euclid} Euclid, \emph{The Thirteen Books of Euclid's Elements}, translated with
+introduction and commentary by T.~L.~Heath, Vol.~2 (Books III--IX), 2nd ed., Cambridge University
+Press, 1926.
+\bibitem{hardywright} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of
+Numbers}, 6th ed., Oxford University Press, 2008.
+\end{thebibliography}
+
+\end{document}

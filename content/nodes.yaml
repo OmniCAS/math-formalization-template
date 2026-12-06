@@ -1,0 +1,163 @@
+# 节点表：整个站点唯一的一张清单。
+#
+# 一个节点是一条数学陈述（定义、引理、定理……）。书页、依赖图、论文阅读器右栏和 Lean 页都从这里
+# 取数；节点的状态不写在这里，由 `npm run lean:status` 从 Lean 源码和 comparator 结果推导。
+# 字段说明见 .claude/skills/formalization-site/references/data-model.md。
+#
+#   id         稳定的标识，小写加连字符；页面是 #/n/<id>
+#   kind       definition | lemma | proposition | theorem | corollary | conjecture | example | remark
+#   title      { zh, en }
+#   statement  { zh, en }：一段话，公式用 \( \) 与 \[ \]；卡片、右栏、依赖图共用
+#   deps       直接依赖的节点 id
+#   label      本项目论文 paper/main.tex 里的 \label；页码自动从 paper/labels.json 取
+#   sources    文献出处：{ paper: <content/papers.yaml 的 id>, ref: "Theorem 1", page: 4 }；page 可缺
+#   lean       本仓库 lean/ 里的声明全名，第一个是主声明
+#   library    直接使用的库中声明：{ name, module }
+#   formalize  false 表示不打算形式化（例子、说明、超出范围的内容）
+#   note       { zh, en }：对状态的补充说明，可缺
+
+schemaVersion: 1
+
+nodes:
+  - id: dvd
+    kind: definition
+    title: { zh: 整除, en: Divisibility }
+    statement:
+      zh: 设 \(a,b\) 是自然数。若存在自然数 \(c\) 使 \(b=ac\)，就说 \(a\) 整除 \(b\)，记作 \(a\mid b\)。
+      en: Let \(a,b\) be natural numbers. If \(b=ac\) for some natural number \(c\), we say that \(a\) divides \(b\) and write \(a\mid b\).
+    deps: []
+    label: def:dvd
+    library:
+      - { name: Nat.instDvd, module: Init.Data.Nat.Div.Basic }
+
+  - id: prime
+    kind: definition
+    title: { zh: 素数, en: Prime numbers }
+    statement:
+      zh: 自然数 \(p\) 称为素数，如果 \(p\ge 2\)，并且 \(p\) 的因数只有 \(1\) 和 \(p\)。
+      en: A natural number \(p\) is prime if \(p\ge 2\) and its only divisors are \(1\) and \(p\).
+    deps: [dvd]
+    label: def:prime
+    lean: [Demo.IsPrime]
+
+  - id: strong-induction
+    kind: lemma
+    title: { zh: 强归纳法, en: Strong induction }
+    statement:
+      zh: 设 \(P\) 是关于自然数的性质。若对每个 \(n\)，由“\(P(m)\) 对所有 \(m<n\) 成立”能推出 \(P(n)\)，则 \(P(n)\) 对所有 \(n\) 成立。
+      en: Let \(P\) be a property of natural numbers. If, for every \(n\), \(P(n)\) follows from \(P(m)\) for all \(m<n\), then \(P(n)\) holds for every \(n\).
+    deps: []
+    library:
+      - { name: Nat.strongRecOn, module: Init.WF }
+
+  - id: division
+    kind: lemma
+    title: { zh: 带余除法, en: Division with remainder }
+    statement:
+      zh: 对自然数 \(a\) 和 \(b>0\)，存在唯一的一对自然数 \(q,r\)，使 \(a=bq+r\) 且 \(r<b\)。
+      en: For natural numbers \(a\) and \(b>0\) there is a unique pair of natural numbers \(q,r\) with \(a=bq+r\) and \(r<b\).
+    deps: []
+    label: lem:division
+    library:
+      - { name: Nat.div_add_mod, module: Init.Data.Nat.Div.Basic }
+      - { name: Nat.mod_lt, module: Init.Prelude }
+
+  - id: gcd
+    kind: definition
+    title: { zh: 最大公因数与辗转相除, en: The greatest common divisor and the Euclidean algorithm }
+    statement:
+      zh: 自然数 \(a,b\) 的最大公因数 \(\gcd(a,b)\) 由辗转相除定义：\(\gcd(0,b)=b\)，\(a>0\) 时 \(\gcd(a,b)=\gcd(b\bmod a,\ a)\)。
+      en: The greatest common divisor \(\gcd(a,b)\) of natural numbers \(a,b\) is defined by the Euclidean algorithm, \(\gcd(0,b)=b\) and \(\gcd(a,b)=\gcd(b\bmod a,\ a)\) for \(a>0\).
+    deps: [dvd, division]
+    label: def:gcd
+    sources:
+      - { paper: euclid, ref: "Book VII, Propositions 1–2" }
+    library:
+      - { name: Nat.gcd, module: Init.Data.Nat.Gcd }
+
+  - id: example-gcd
+    kind: example
+    title: { zh: "例：gcd(252, 105) = 21", en: "Example: gcd(252, 105) = 21" }
+    statement:
+      zh: \(252=2\cdot105+42\)，\(105=2\cdot42+21\)，\(42=2\cdot21\)，所以 \(\gcd(252,105)=21\)。
+      en: \(252=2\cdot105+42\), \(105=2\cdot42+21\), \(42=2\cdot21\), hence \(\gcd(252,105)=21\).
+    deps: [gcd]
+    formalize: false
+
+  - id: gcd-greatest
+    kind: theorem
+    title: { zh: 最大公因数的刻画, en: Characterization of the greatest common divisor }
+    statement:
+      zh: \(\gcd(a,b)\) 整除 \(a\) 和 \(b\)；并且 \(a,b\) 的每个公因数都整除 \(\gcd(a,b)\)。
+      en: \(\gcd(a,b)\) divides \(a\) and \(b\), and every common divisor of \(a\) and \(b\) divides \(\gcd(a,b)\).
+    deps: [gcd]
+    label: thm:gcd
+    sources:
+      - { paper: euclid, ref: "Book VII, Proposition 2 and its porism" }
+    lean: [Demo.gcd_greatest]
+
+  - id: bezout
+    kind: lemma
+    title: { zh: Bézout 等式, en: Bézout's identity }
+    statement:
+      zh: 对自然数 \(a,b\)，存在整数 \(x,y\) 使 \(ax+by=\gcd(a,b)\)。
+      en: For natural numbers \(a,b\) there are integers \(x,y\) with \(ax+by=\gcd(a,b)\).
+    deps: [gcd-greatest, division]
+    label: lem:bezout
+    lean: [Demo.bezout]
+
+  - id: exists-prime-factor
+    kind: lemma
+    title: { zh: 素因数的存在, en: Existence of a prime divisor }
+    statement:
+      zh: 每个自然数 \(n\ge 2\) 都有素因数。
+      en: Every natural number \(n\ge 2\) has a prime divisor.
+    deps: [prime, strong-induction]
+    label: lem:prime-factor
+    sources:
+      - { paper: euclid, ref: "Book VII, Propositions 31–32" }
+    lean: [Demo.exists_prime_factor]
+
+  - id: euclid-lemma
+    kind: lemma
+    title: { zh: Euclid 引理, en: Euclid's lemma }
+    statement:
+      zh: 设 \(p\) 是素数。若 \(p\mid ab\)，则 \(p\mid a\) 或 \(p\mid b\)。
+      en: Let \(p\) be a prime. If \(p\mid ab\), then \(p\mid a\) or \(p\mid b\).
+    deps: [prime, bezout]
+    label: lem:euclid
+    sources:
+      - { paper: euclid, ref: "Book VII, Proposition 30" }
+      - { paper: hardy-wright, ref: "Theorem 3" }
+    lean: [Demo.euclid_lemma]
+
+  - id: factor-exists
+    kind: theorem
+    title: { zh: 素因数分解的存在, en: Existence of a prime factorization }
+    statement:
+      zh: 每个自然数 \(n\ge 2\) 都能写成有限个素数的乘积。
+      en: Every natural number \(n\ge 2\) is a product of finitely many primes.
+    deps: [exists-prime-factor, strong-induction]
+    label: thm:exists
+    sources:
+      - { paper: hardy-wright, ref: "Theorem 1" }
+
+  - id: factor-unique
+    kind: theorem
+    title: { zh: 素因数分解的唯一, en: Uniqueness of the prime factorization }
+    statement:
+      zh: 若 \(p_1\cdots p_r=q_1\cdots q_s\)，其中 \(p_i,q_j\) 都是素数，则 \(r=s\)，并且适当调换次序后 \(p_i=q_i\)。
+      en: If \(p_1\cdots p_r=q_1\cdots q_s\) with all \(p_i,q_j\) prime, then \(r=s\) and, after reordering, \(p_i=q_i\).
+    deps: [euclid-lemma]
+    label: thm:unique
+
+  - id: fta
+    kind: theorem
+    title: { zh: 算术基本定理, en: The fundamental theorem of arithmetic }
+    statement:
+      zh: 每个自然数 \(n\ge 2\) 都能写成素数的乘积，并且不计次序时写法唯一。
+      en: Every natural number \(n\ge 2\) is a product of primes, and the product is unique up to the order of the factors.
+    deps: [factor-exists, factor-unique]
+    label: thm:fta
+    sources:
+      - { paper: hardy-wright, ref: "Theorem 2" }

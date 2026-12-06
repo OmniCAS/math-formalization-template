@@ -1,0 +1,13 @@
+{
+  "sourcesHash": "38f8638d58aa9ecb6547114e85529440bbccc5b03921e308b69c7f0910dfb1cb",
+  "checkedAt": "2026-12-06",
+  "sandbox": "passthrough",
+  "configs": {
+    "gcd": {
+      "ok": true,
+      "theorems": [
+        "Demo.gcd_greatest"
+      ]
+    }
+  }
+}

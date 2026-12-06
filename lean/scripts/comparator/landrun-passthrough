@@ -1,0 +1,21 @@
+#!/bin/sh
+# Pass-through stand-in for `landrun` (https://github.com/Zouuup/landrun) on systems without
+# Linux Landlock (e.g. macOS). It strips the sandbox flags comparator passes and runs the
+# wrapped command directly.
+#
+#   !!! NO SANDBOXING IS PERFORMED. Use only to check code you trust (your own Solution). !!!
+#
+# On Linux, install the real `landrun`; `run.sh` prefers it automatically.
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --best-effort|-ldd|-add-exec|--ldd|--add-exec) shift ;;
+    --unrestricted-filesystem|--unrestricted-network) shift ;;
+    --ro|--rw|--rwx|--rox|--env) shift 2 ;;
+    --) shift; break ;;
+    --*=*) shift ;;
+    --*) shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+exec "$@"

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Formalization</title>
+    <script>
+      // Assets are relative: make sure the page address ends with a slash.
+      if (!location.pathname.endsWith("/") && !/\.[a-z0-9]+$/i.test(location.pathname)) {
+        location.replace(location.pathname + "/" + location.search + location.hash);
+      }
+      try {
+        const theme = localStorage.getItem("site-theme");
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#/">
+        <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="9" cy="25" r="3.2" /><circle cx="25" cy="25" r="3.2" /><circle cx="17" cy="9" r="3.6" class="brand-dot" />
+          <path d="M10.6 22.4 15.4 11.8M23.4 22.4 18.6 11.8" />
+        </svg>
+        <span class="brand-text"><strong data-site-title></strong><small data-site-tagline></small></span>
+      </a>
+      <nav class="nav" data-nav aria-label="Main"></nav>
+      <div class="tools">
+        <div class="search">
+          <input data-search type="search" autocomplete="off" />
+          <div class="search-results" data-search-results hidden></div>
+        </div>
+        <button data-lang class="icon-button" type="button"></button>
+        <button data-theme class="icon-button" type="button">◐</button>
+        <a data-github class="icon-button" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </header>
+    <main id="app"></main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

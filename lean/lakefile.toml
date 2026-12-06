@@ -1,0 +1,18 @@
+name = "Demo"
+defaultTargets = ["Demo", "Challenge", "Solution"]
+
+[leanOptions]
+autoImplicit = false
+
+# The development: trusted definitions in Demo/Defs.lean, proofs in the other files.
+[[lean_lib]]
+name = "Demo"
+
+# The statements checked by comparator, with `sorry` (Challenge/) and proved (Solution/).
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"
+globs = ["Solution.+"]

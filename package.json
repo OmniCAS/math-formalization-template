@@ -1,0 +1,26 @@
+{
+  "name": "math-formalization-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/copy-papers.mjs && vite --host 0.0.0.0",
+    "check": "node scripts/check-content.mjs && node scripts/lean-status.mjs --check && node --test scripts/*.test.mjs",
+    "build": "node scripts/copy-papers.mjs && npm run check && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "lean:status": "node scripts/lean-status.mjs",
+    "paper": "node scripts/build-paper.mjs",
+    "papers": "node scripts/sync-papers.mjs",
+    "init": "node scripts/init.mjs"
+  },
+  "dependencies": {
+    "cytoscape": "^3.30.0",
+    "cytoscape-dagre": "^2.5.0",
+    "js-yaml": "^4.1.0",
+    "katex": "^0.16.11",
+    "markdown-it": "^14.1.0",
+    "pdfjs-dist": "6.3.289"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

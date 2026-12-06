@@ -1,0 +1,73 @@
+# 数学形式化网站模板
+
+把一个问题或一篇文章形式化，会留下一个通过 comparator 校验的 Lean 仓库和一篇论文。这个模板让同一个仓库顺便长出一个网站：
+
+- 推进时，它是进展看板：证明的依赖图，每个节点按 Lean 状态着色。
+- 做完后，它是读懂这套数学的地方：一本按章节展开的书、可在站内阅读的论文、文献。
+
+仓库自带一个小示例（算术基本定理，Lean 只用核心库），故意停在半路，各种状态都能看到。
+
+## 要素
+
+| 要素 | 页面 | 来源 |
+| --- | --- | --- |
+| 书 | 左目录、中正文、右栏节点卡 | `content/book.yaml`、`content/book/*.md` |
+| 论文 | 文献列表与 PDF 阅读器，右栏列出当前页上的陈述 | `content/papers.yaml`、`paper/main.tex` |
+| 依赖图 | 按状态着色的 DAG，点节点在右栏展开 | `content/nodes.yaml` |
+| Lean | 声明、状态、comparator 结果、`sorry` 清单 | `lean/` |
+
+四个视图共用一张节点表 `content/nodes.yaml`。节点的状态（未开始、已陈述、已证明、已认证、库中已有、不形式化）由脚本从 Lean 源码和 comparator 结果推导，不手写。
+
+## 开始
+
+需要 Node 24。
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+打开 <http://localhost:10376>（端口在 `site.yaml` 里）。其余命令：
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run check` | 检查数据、链接、公式、Lean 导出是否过期，并跑单元测试 |
+| `npm run build` | 检查后生成静态站 `dist/` |
+| `npm run lean:status` | 从 Lean 源码与 comparator 结果导出 `lean/docs/formalization.json` |
+| `npm run paper` | 编译 `paper/main.tex`（默认用 tectonic），生成 `paper/labels.json` |
+| `npm run papers -- <目录>` | 把外来 PDF 复制到 `public/papers/` 并核对校验和 |
+
+Lean 工程在 `lean/`：`lake build` 构建，`scripts/comparator/run-all.sh` 运行 comparator 并记录结果。
+
+## 用它起一个新站
+
+用本仓库建一个新仓库，`npm install` 之后运行一次初始化，把示例换成一个节点的骨架：
+
+```bash
+npm run init -- --slug my-theorem --repo OmniCAS/my-theorem --library MyTheorem --title-zh "我的定理" --title-en "My theorem"
+```
+
+之后怎么配置、各阶段改哪些文件、写作规则，都在 skill 里：
+
+- [`.claude/skills/formalization-site/SKILL.md`](.claude/skills/formalization-site/SKILL.md)：流程与规则
+- [`.claude/skills/formalization-site/references/data-model.md`](.claude/skills/formalization-site/references/data-model.md)：字段、状态判定、文件格式
+
+在这个仓库里开 Claude Code 会话，skill 会被自动发现。
+
+## 目录
+
+```text
+site.yaml                 站名、仓库、主定理、首页
+content/
+  nodes.yaml              节点表
+  book.yaml               书的目录
+  book/<id>.md            每一节的正文（英文在 content/en/book/）
+  papers.yaml             文献
+paper/                    本项目的论文：main.tex、main.pdf、labels.json
+lean/                     Lean 工程：<库>/、Challenge/、Solution/、comparator/
+src/                      站点前端
+scripts/                  检查、导出、论文与 PDF 的脚本
+```
