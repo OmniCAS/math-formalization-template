@@ -18,7 +18,7 @@ const $ = selector => document.querySelector(selector);
 const NAV = [
   ["home", "#/", () => tr("总览", "Overview")],
   ["book", "#/book", () => tr("正文", "Book")],
-  ["dag", "#/dag", () => tr("依赖图", "Dependency graph")],
+  ["dag", "#/dag", () => tr("依赖图", "Graph")],
   ["papers", "#/papers", () => tr("论文", "Papers")],
   ["lean", "#/lean", () => "Lean"],
 ];
