@@ -11,7 +11,8 @@
     "lean:library": "node scripts/library-check.mjs",
     "paper": "node scripts/build-paper.mjs",
     "papers": "node scripts/sync-papers.mjs",
-    "init": "node scripts/init.mjs"
+    "init": "node scripts/init.mjs",
+    "template:update": "node scripts/template-update.mjs"
   },
   "dependencies": {
     "cytoscape": "^3.30.0",
