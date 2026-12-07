@@ -1,11 +1,27 @@
 \documentclass[11pt]{amsart}
-\usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm}
+% Lean code: a Unicode monospace font under XeTeX/LuaTeX (tectonic is XeTeX). Lean's big
+% operators ⨅ ⨆ are not in DejaVu Sans Mono and are taken from Latin Modern Math; add a
+% \newunicodechar line for any other missing symbol.
+\usepackage{iftex}
+\ifTUTeX
+  \usepackage[no-math]{fontspec}
+  \setmonofont{DejaVuSansMono.ttf}[Scale=0.82]
+  \usepackage{newunicodechar}
+  \newfontfamily\leanmathfont{latinmodern-math.otf}
+  \newunicodechar{⨅}{{\leanmathfont ⨅}}
+  \newunicodechar{⨆}{{\leanmathfont ⨆}}
+\else
+  \usepackage[utf8]{inputenc}
+\fi
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+% \lean{Name.of_a_declaration}, \lean{Challenge/Main.lean}: Lean identifiers and file names in
+% typewriter, breakable after . _ / (write _ as it is, not \_).
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
 
-% Every statement carries a \label. The same name is written in the `label` field of the
-% corresponding node in content/nodes.yaml; `npm run paper` reads the page of each label from the
-% aux file, and the site links the node to that page.
+% Every statement carries a \label. Write the same name in the `label` field of the node in
+% content/nodes.yaml; `npm run paper` reads the page of each label from the aux file.
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -171,18 +187,18 @@ Theorem~\ref{thm:fta} is the conjunction of Theorems~\ref{thm:exists} and~\ref{t
 
 \section{The formalization}\label{sec:lean}
 
-The Lean project is in the directory \texttt{lean/} of the repository; it uses the Lean core
-library only. The trusted definitions are in \texttt{Demo/Defs.lean}: the predicate
-\texttt{IsPrime} of Definition~\ref{def:prime}. Divisibility, division with remainder and
+The Lean project is in the directory \lean{lean/} of the repository; it uses the Lean core
+library only. The trusted definitions are in \lean{Demo/Defs.lean}: the predicate
+\lean{IsPrime} of Definition~\ref{def:prime}. Divisibility, division with remainder and
 $\gcd$ are those of the core library, where $\gcd$ is defined by the recursion of
 Definition~\ref{def:gcd}.
 
 At the time of writing, Theorem~\ref{thm:gcd} is proved and checked by
-\texttt{comparator}: the statement is \texttt{Demo.gcd\_greatest} in
-\texttt{Challenge/Gcd.lean} and its proof is in \texttt{Solution/Gcd.lean}.
-Lemma~\ref{lem:prime-factor} is proved (\texttt{Demo.exists\_prime\_factor}) and not yet submitted
+\texttt{comparator}: the statement is \lean{Demo.gcd_greatest} in
+\lean{Challenge/Gcd.lean} and its proof is in \lean{Solution/Gcd.lean}.
+Lemma~\ref{lem:prime-factor} is proved (\lean{Demo.exists_prime_factor}) and not yet submitted
 to \texttt{comparator}. Lemmas~\ref{lem:bezout} and~\ref{lem:euclid} are stated in
-\texttt{Challenge/Euclid.lean} without proof. Theorems~\ref{thm:exists}, \ref{thm:unique}
+\lean{Challenge/Euclid.lean} without proof. Theorems~\ref{thm:exists}, \ref{thm:unique}
 and~\ref{thm:fta} are not yet written in Lean. The site built from the repository shows the current
 state of every statement.
 
