@@ -1,5 +1,6 @@
 // Checks the content of the site: the node table, the book, the papers, links, formulas, the
-// English coverage. Errors exit 1; warnings are printed. Ends with a one-screen summary.
+// English coverage (which pages must have an English version: `englishRequired` in site.yaml).
+// Errors exit 1; warnings are printed. Ends with a one-screen summary.
 // Usage: node scripts/check-content.mjs   (part of `npm run check`)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -9,7 +10,7 @@ import yaml from "js-yaml";
 import katex from "katex";
 
 import { findCycle } from "../src/graph-model.js";
-import { nodeLinkIds } from "./lib/content-lib.mjs";
+import { englishRequiredPages, nodeLinkIds } from "./lib/content-lib.mjs";
 import { exportFromDisk, STATUSES } from "./lib/lean-status-lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -129,6 +130,10 @@ for (const name of zhPages) checkText(`content/book/${name}.md`, read(`content/b
 for (const name of enPages) checkText(`content/en/book/${name}.md`, read(`content/en/book/${name}.md`));
 
 /* ---------------------------------------------------------------- warnings */
+const english = englishRequiredPages(site.englishRequired, {
+  pages: zhPages, nodeIds: ids, goal: site.goal, mainline: site.mainline ?? [], known: new Set([...zhPages, ...enPages, ...bookPages]),
+});
+for (const problem of english.problems) error(`site.yaml: ${problem}`);
 const unplaced = nodes.filter(node => !placed.has(node.id)).map(node => node.id);
 if (unplaced.length) warn(`nodes not placed in the book (${unplaced.length}): ${unplaced.join(", ")}`);
 const noBody = nodes.filter(node => !zhPages.has(node.id) && !enPages.has(node.id)).map(node => node.id);
@@ -137,9 +142,10 @@ for (const name of [...zhPages, ...enPages]) if (!ids.has(name) && !bookPages.ha
 const missingEn = {
   titles: [...nodes.filter(node => !node.title?.en).map(node => node.id), ...(book.parts ?? []).flatMap(part => [part, ...(part.chapters ?? [])]).filter(entry => !entry.title?.en).map(entry => entry.id)],
   statements: nodes.filter(node => !node.statement?.en).map(node => node.id),
-  pages: [...zhPages].filter(name => !enPages.has(name)),
+  pages: [...zhPages].filter(name => english.required.has(name) && !enPages.has(name)),
 };
-for (const [what, list] of Object.entries(missingEn)) if (list.length) warn(`missing English ${what} (${list.length}): ${list.join(", ")}`);
+const scope = site.englishRequired == null || site.englishRequired === "all" ? "" : ` (englishRequired: ${Array.isArray(site.englishRequired) ? "list" : site.englishRequired})`;
+for (const [what, list] of Object.entries(missingEn)) if (list.length) warn(`missing English ${what} (${list.length})${what === "pages" ? scope : ""}: ${list.join(", ")}`);
 
 const leanDir = path.join(root, site.lean?.dir ?? "lean");
 const status = exportFromDisk({ dir: leanDir, nodes, library: site.lean?.library ?? null });

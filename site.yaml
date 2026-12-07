@@ -1,4 +1,10 @@
 # 站点配置。字段说明见 .claude/skills/formalization-site/references/data-model.md。
+#
+# englishRequired：npm run check 对哪些正文页提示“缺英文”（标题与陈述总要中英两份，不受它影响）。
+#   all       全部正文页（默认）
+#   mainline  主定理、主线上的节点、散文页（book.yaml 里的 { page } 与导言）
+#   none      不提示
+#   [id, …]   列出的节点 id 与散文页名
 
 slug: math-formalization-template
 repository: OmniCAS/math-formalization-template   # GitHub 仓库；Lean 源码与论文的直链由它生成
@@ -25,6 +31,9 @@ about:
 
 # 首页：主线，从前置结论走到主定理的几步（节点 id，按顺序）。
 mainline: [gcd-greatest, bezout, euclid-lemma, factor-exists, factor-unique, fta]
+
+# 哪些正文页要有英文版（见文件开头）。
+englishRequired: all
 
 lean:
   dir: lean          # Lean 工程所在目录
