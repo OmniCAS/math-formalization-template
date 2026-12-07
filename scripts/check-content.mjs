@@ -61,6 +61,7 @@ const pageSection = (entry, where) => {
   bookPages.add(entry.page);
 };
 if (book.intro) pageSection(book.intro, "book.yaml: intro");
+else warn("book.yaml: no intro: the book opens on a bare table of contents (add `intro: { page: intro, title: { zh, en } }` and write content/book/intro.md)");
 for (const part of book.parts ?? []) {
   for (const chapter of part.chapters ?? []) {
     if (chapterIds.has(chapter.id)) error(`book.yaml: duplicate chapter id ${chapter.id}`);
@@ -117,6 +118,12 @@ const english = englishRequiredPages(site.englishRequired, {
   pages: zhPages, nodeIds: ids, goal: site.goal, mainline: site.mainline ?? [], known: new Set([...zhPages, ...enPages, ...bookPages]),
 });
 for (const problem of english.problems) error(`site.yaml: ${problem}`);
+// The texts `npm run init` writes for a new site start with 在这里写 ("write … here").
+const placeholders = [
+  ...nodes.filter(node => String(node.statement?.zh ?? "").startsWith("在这里写")).map(node => `nodes.yaml: ${node.id}.statement`),
+  ...[...zhPages].filter(name => read(`content/book/${name}.md`).startsWith("在这里写")).map(name => `content/book/${name}.md`),
+];
+if (placeholders.length) warn(`still the placeholder text of init (${placeholders.length}): ${placeholders.join(", ")}`);
 const unplaced = nodes.filter(node => !placed.has(node.id)).map(node => node.id);
 if (unplaced.length) warn(`nodes not placed in the book (${unplaced.length}): ${unplaced.join(", ")}`);
 const noBody = nodes.filter(node => !zhPages.has(node.id) && !enPages.has(node.id)).map(node => node.id);

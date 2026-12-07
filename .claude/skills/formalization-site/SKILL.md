@@ -52,13 +52,13 @@ description: 搭建或更新数学形式化项目的网站：一本书（book）
 
 | 阶段 | 做什么 | 改哪里 | 跑什么 | 站上的变化 |
 | --- | --- | --- | --- | --- |
-| 0 立项 | 定主定理，登记出处 | 占位节点改成主定理的标题与陈述；`site.yaml` 的 `tagline`、`about`；`content/papers.yaml` 加出处 | `npm run check` | 首页有问题的陈述，文献页有出处 |
+| 0 立项 | 定主定理，登记出处 | 占位节点改成主定理的标题与陈述；`site.yaml` 的 `tagline`、`about`；`content/book/intro.md` 写导言的第一稿；`content/papers.yaml` 加出处 | `npm run check` | 首页有问题的陈述，点“正文”先看到导言，文献页有出处 |
 | 1 书面证明与蓝图 | 先写出完整的自然语言证明，每条陈述加 `\label`；再照着它拆成节点和依赖，排进章节 | `paper/main.tex`；`content/nodes.yaml`（`deps`、`label`、`sources`）；`content/book.yaml`；`site.yaml` 的 `mainline` | `npm run paper`、`npm run check` | 依赖图成形，全部“未开始”；每个节点已有页面；论文可读，每页列出节点 |
 | 2 陈述 | 写可信定义和 Challenge；库里现成的结论登记 `library` | `lean/<库>/Defs.lean`、`lean/Challenge/*.lean`；节点加 `lean` 或 `library` | 构建 Challenge、`npm run lean:library`、`npm run lean:status` | 节点变“已陈述”“已定义”“库中已有” |
 | 3 证明 | 写证明和 Solution | `lean/<库>/*.lean`、`lean/Solution/*.lean` | 构建、`npm run lean:status` | 变“已证明”，Lean 页的 `sorry` 清单变短 |
 | 4 认证 | 配 comparator 并运行 | `lean/comparator/<名>.json` | `lean/scripts/comparator/run-all.sh`、`npm run lean:status` | 变“已认证” |
 | 5 定稿论文 | 让论文与 Lean 对齐：形式化走了别的路就改正文；加“形式化”一节，列出 Lean 名与 comparator 配置 | `paper/main.tex` | `npm run paper` | 节点卡上的页码更新 |
-| 6 成书 | 写每一节的正文，再写英文 | `content/book/<id>.md`、`content/en/book/<id>.md` | `npm run check` | “尚未撰写”的提示逐节消失 |
+| 6 成书 | 写每一节的正文，把导言补全，再写英文 | `content/book/<id>.md`、`content/book/intro.md`、`content/en/book/<id>.md` | `npm run check` | “尚未撰写”的提示逐节消失 |
 
 三点说明：
 
@@ -82,7 +82,8 @@ description: 搭建或更新数学形式化项目的网站：一本书（book）
 ## 写正文
 
 - 书是给人读懂的：直观理解、证明、能手算的例子、在整个证明里的作用、形式化里怎么写、出处。论文是紧凑的学术写法。两者不互相替代，都要有。
-- 正文里不写状态（“已证明”“已通过 comparator”）。状态由右栏和标记显示，写进正文迟早会过期。
+- **导言是书的第一页。** 点“正文”进来看到的是导言（`content/book/intro.md`），不是目录；目录在左栏。导言回答四件事：问题是什么（最好带一个能手算的例子）；为什么值得关心，已知什么；这本书证明了什么，证明走哪条路；各部分讲什么，哪些读者可以从哪里读起。立项时写第一稿，成书时补全。
+- 正文里不写状态（“已证明”“已通过 comparator”），导言也一样。状态由右栏和标记显示，写进正文迟早会过期。
 - 正文里直接讲数学，不写“某某的论文第几条说”。作者、原文编号、页码只出现在最后的“出处”一段和节点的 `sources` 里。
 - 前置知识按教材的写法单独成章，不假设读者已经会。
 - 凭记忆写下的事实（教材里的定理编号、某个界的数值、已知结果的年份）要对着出处核实；核实不了就不写具体数字。
@@ -98,7 +99,7 @@ description: 搭建或更新数学形式化项目的网站：一本书（book）
 
 - `npm run check` 查节点表、目录、文献、站内链接、每个公式能否渲染、Lean 导出是否过期，并报告还没写正文和缺英文的页面。
 - `npm run build` 生成纯静态的 `dist/`，其中 `version.json` 记提交号。部署不在模板之内。
-- 改完界面或数据，在浏览器里走一遍：首页 → 书里一节（右栏的依赖、Lean、论文链接）→ 依赖图上点一个节点（卡片在右栏打开，点依赖仍在右栏）→ 从节点卡跳到论文那一页 → 阅读器右栏点一个节点 → Lean 页。再切一次英文，看一次窄屏。
+- 改完界面或数据，在浏览器里走一遍：首页 → 点“正文”（先看到导言）→ 书里一节（右栏的依赖、Lean、论文链接）→ 依赖图上点一个节点（卡片在右栏打开，点依赖仍在右栏）→ 从节点卡跳到论文那一页 → 阅读器右栏点一个节点 → Lean 页。再切一次英文，看一次窄屏。
 
 ## 同步模板的新版本
 
@@ -114,6 +115,6 @@ npm run template:update -- ../math-formalization-template --dry-run
 
 ## 界面上要保持的习惯
 
-- 书页三栏：左目录，中正文，右栏放本页提纲和节点卡。首页短，一栏。
+- 书页三栏：左目录，中正文，右栏放本页提纲和节点卡。点“正文”进来是导言，没有单独的目录页。首页短，一栏。
 - 在侧栏里点开的内容留在侧栏里（依赖图右栏、阅读器右栏），带返回；只有“在正文中打开”才离开当前页。
 - 七种状态的颜色全站一致：目录里的圆点、标记、图上的节点、进度条。

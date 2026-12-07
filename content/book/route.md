@@ -21,4 +21,4 @@ Euclid 引理本身来自 [[bezout]]：\(p\nmid a\) 时 \(\gcd(p,a)=1\)，于是
 
 存在性的链：[[strong-induction]] → [[exists-prime-factor]] → [[factor-exists]]。
 
-两条链在 [[fta]] 合起来。完整的图见[进展图](#/dag)。
+两条链在 [[fta]] 合起来。完整的图见[依赖图](#/dag)。

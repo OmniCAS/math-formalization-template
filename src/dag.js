@@ -1,4 +1,4 @@
-// The progress board (#/dag): the dependency graph coloured by status, with a side panel.
+// The dependency graph (#/dag), coloured by status, with a side panel.
 // Arrows go from a dependency down to what uses it. `#/dag?n=<id>` selects a node.
 import cytoscape from "cytoscape";
 import dagre from "cytoscape-dagre";

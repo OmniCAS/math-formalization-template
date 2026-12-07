@@ -86,6 +86,7 @@ parts:
         sections: [dvd, prime, { page: route, title: { zh: …, en: … } }]
 ```
 
+- `intro` 是导言，正文在 `content/book/<page>.md`。点“正文”（`#/book`）进来看到的就是这一页，目录在左栏。没有 `intro` 时 `#/book` 只有一页目录，`npm run check` 给出警告。
 - 一节是节点 id，或 `{ page, title }`（不对应节点的散文页，正文在 `content/book/<page>.md`）。散文页的文件还没写时，`npm run check` 给出提示，页面显示“本节正文尚未撰写”。
 - 章连续编号（1、2、3……，不随部分重置），节编号是“章.节”。
 - 每个节点至多出现一次。没编入目录的节点仍有页面，`npm run check` 会列出它们。

@@ -2,7 +2,8 @@
 // here: the numbers (chapters 1, 2, 3… continuously; sections "chapter.section"), the reading
 // order, previous/next, breadcrumbs and the table of contents in the left column.
 //
-// Routes: #/book (contents), #/book/<chapter>, #/n/<node> and #/p/<page> (sections).
+// Routes: #/book (the introduction; the table of contents when the book has none),
+// #/book/<chapter>, #/n/<node> and #/p/<page> (sections).
 import yaml from "js-yaml";
 
 import bookSource from "../content/book.yaml?raw";
@@ -20,10 +21,12 @@ export const chapters = [];
 /** Every page of the book in reading order: { kind: "page"|"node"|"chapter", key, href, number, chapter }. */
 export const readingOrder = [];
 
-const pageEntry = (raw, number, chapter) => ({ kind: "page", key: raw.page, href: `#/p/${raw.page}`, number, chapter, get title() { return text(raw.title); } });
+const pageEntry = (raw, number, chapter, href = `#/p/${raw.page}`) => ({ kind: "page", key: raw.page, href, number, chapter, get title() { return text(raw.title); } });
 const nodeEntry = (id, number, chapter) => ({ kind: "node", key: id, href: `#/n/${id}`, number, chapter, get title() { return nodeById.get(id)?.title ?? id; } });
 
-if (book.intro?.page) readingOrder.push(pageEntry(book.intro, "", null));
+/** The introduction: the page a reader lands on at #/book. */
+const intro = book.intro?.page ? pageEntry(book.intro, "", null, "#/book") : null;
+if (intro) readingOrder.push(intro);
 let chapterNumber = 0;
 (book.parts ?? []).forEach((rawPart, partIndex) => {
   const part = {
@@ -73,7 +76,7 @@ function entryLink(entry, current) {
 
 function tocHTML(current) {
   const currentChapter = current?.chapter ?? null;
-  const intro = readingOrder[0]?.kind === "page" && !readingOrder[0].chapter ? readingOrder[0] : null;
+  const unplaced = unplacedNodes();
   return `<nav class="toc" aria-label="${tr("目录", "Contents")}">
     ${intro ? entryLink(intro, current) : ""}
     ${parts.map(part => `<div class="toc-part"><div class="toc-part-title">${escapeHTML(`${part.label} · ${part.title}`)}</div>
@@ -81,6 +84,11 @@ function tocHTML(current) {
         <summary><a href="${chapter.href}"${chapter === current ? ' class="current"' : ""}>${num(chapter.number)}<span>${mathText(chapter.title)}</span></a></summary>
         <ol>${chapter.sections.map(entry => `<li>${entryLink(entry, current)}</li>`).join("")}</ol>
       </details>`).join("")}</div>`).join("")}
+    ${unplaced.length ? `<div class="toc-part"><div class="toc-part-title">${tr("未编入目录", "Not in the contents")}</div>
+      ${unplaced.map(node => {
+        const entry = nodeEntry(node.id, "", null);
+        return entryLink(entry, current?.kind === "node" && current.key === node.id ? entry : null);
+      }).join("")}</div>` : ""}
   </nav>`;
 }
 
@@ -125,13 +133,15 @@ function bodyHTML(name, { prose = false } = {}) {
   return { html: `${note}<div class="prose">${html}</div>`, headings };
 }
 
-/** #/book: the whole table of contents, with the status of every section. */
-export function viewContents() {
-  const intro = readingOrder[0]?.kind === "page" && !readingOrder[0].chapter ? readingOrder[0] : null;
+/**
+ * #/book: the introduction, in the frame of the book (the contents are in the left column). A book
+ * without an introduction opens on the whole table of contents, with the status of every section.
+ */
+export function viewBook() {
+  if (intro) return viewPage(intro.key);
   const unplaced = unplacedNodes();
   return `<div class="page narrow contents">
     <h1>${tr("目录", "Contents")}</h1>
-    ${intro ? `<p><a href="${intro.href}">${mathText(intro.title)}</a></p>` : ""}
     ${parts.map(part => `<section><h2>${escapeHTML(`${part.label} · ${part.title}`)}</h2>
       ${part.chapters.map(chapter => `<h3><a href="${chapter.href}">${num(chapter.number)}${mathText(chapter.title)}</a></h3>
         <ol class="section-list">${chapter.sections.map(entry => `<li>${entryLink(entry)}</li>`).join("")}</ol>`).join("")}
@@ -162,7 +172,7 @@ export function viewNode(id) {
   if (!node) return null;
   const entry = sectionOfNode(id);
   const { html, headings } = bodyHTML(id);
-  return frame(entry, `${crumbs(entry)}
+  return frame(entry ?? { kind: "node", key: id, chapter: null }, `${crumbs(entry)}
     <h1>${num(entry?.number)}${mathText(node.title)}</h1>
     ${nodeChips(node)}
     <div class="statement">${mathText(node.statement)}</div>
@@ -175,5 +185,5 @@ export function viewPage(name) {
   const entry = sectionOfPage(name);
   if (!entry && !pageBody(name)) return null;
   const { html, headings } = bodyHTML(name, { prose: true });
-  return frame(entry, `${crumbs(entry)}<h1>${num(entry?.number)}${mathText(entry?.title ?? name)}</h1>${html}${pager(entry)}`, outline(headings));
+  return frame(entry, `${entry === intro ? "" : crumbs(entry)}<h1>${num(entry?.number)}${mathText(entry?.title ?? name)}</h1>${html}${pager(entry)}`, outline(headings));
 }

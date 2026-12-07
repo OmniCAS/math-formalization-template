@@ -6,9 +6,9 @@ Part I is preliminary: divisibility, primes, strong induction, then the greatest
 
 Each section treats one statement. The statement is at the top of the page; the right column lists what it depends on, what uses it, the Lean declaration it corresponds to, and its page in the paper.
 
-## Where the work stands
+## What the marks mean
 
-This is a formalization in progress. The mark next to each statement is its state in Lean: certified (the proof passed comparator), proved, stated, or not started; notions already in the library and examples that will not be formalized are marked separately. The whole picture is on the [progress graph](#/dag), and the Lean declarations one by one are on the [Lean page](#/lean).
+The mark next to each statement is its state in Lean: certified (the proof passed comparator), proved, stated, or not started; a definition that has been written is marked defined; notions already in the library and examples that will not be formalized are marked separately. The whole picture is on the [dependency graph](#/dag), and the Lean declarations one by one are on the [Lean page](#/lean).
 
 ## The paper
 

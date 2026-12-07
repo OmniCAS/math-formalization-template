@@ -11,7 +11,7 @@
 
 | 要素 | 页面 | 来源 |
 | --- | --- | --- |
-| 书 | 左目录、中正文、右栏节点卡 | `content/book.yaml`、`content/book/*.md` |
+| 书 | 点进来先是导言；左目录、中正文、右栏节点卡 | `content/book.yaml`、`content/book/*.md` |
 | 论文 | 文献列表与 PDF 阅读器，右栏列出当前页上的陈述 | `content/papers.yaml`、`paper/main.tex` |
 | 依赖图 | 按状态着色的 DAG，点节点在右栏展开 | `content/nodes.yaml` |
 | Lean | 声明、状态、comparator 结果、`sorry` 清单 | `lean/` |

@@ -1,4 +1,4 @@
-// The node card: one component for the book's right column, the progress board's panel and the
+// The node card: one component for the book's right column, the dependency graph's panel and the
 // paper reader's panel; and the side panel with its back stack. Content opened from a side panel
 // opens in that panel (links carry `data-node`); only "open in the book" leaves the page.
 import { formalization, kindLabel, kindNumber, nodeById, nodeStatus, ownPaper, paperById, paperLabel, PROGRESS_STATUSES, statusLabel } from "./data.js";

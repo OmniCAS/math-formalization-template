@@ -2,7 +2,7 @@
 import "katex/dist/katex.min.css";
 import "./styles.css";
 
-import { parts, viewChapter, viewContents, viewNode, viewPage } from "./book.js";
+import { parts, viewChapter, viewBook, viewNode, viewPage } from "./book.js";
 import { viewDag } from "./dag.js";
 import { kindLabel, nodeById, nodeStatus, searchNodes, statusCounts } from "./data.js";
 import { applyLang, lang, setLang, text, tr } from "./i18n.js";
@@ -18,7 +18,7 @@ const $ = selector => document.querySelector(selector);
 const NAV = [
   ["home", "#/", () => tr("总览", "Overview")],
   ["book", "#/book", () => tr("正文", "Book")],
-  ["dag", "#/dag", () => tr("进展", "Progress")],
+  ["dag", "#/dag", () => tr("依赖图", "Dependency graph")],
   ["papers", "#/papers", () => tr("论文", "Papers")],
   ["lean", "#/lean", () => "Lean"],
 ];
@@ -43,7 +43,7 @@ function viewHome() {
     ${progressHTML(statusCounts())}
     <div class="actions">
       <a class="button primary" href="#/book">${tr("正文", "Read the book")}</a>
-      <a class="button" href="#/dag">${tr("进展图", "Progress board")}</a>
+      <a class="button" href="#/dag">${tr("依赖图", "Dependency graph")}</a>
       <a class="button" href="#/papers">${tr("论文", "Papers")}</a>
       <a class="button" href="#/lean">Lean</a>
     </div>
@@ -63,7 +63,7 @@ function render() {
   document.body.dataset.route = route.name;
   const html = {
     home: () => viewHome(),
-    book: () => (route.arg ? viewChapter(route.arg) : viewContents()),
+    book: () => (route.arg ? viewChapter(route.arg) : viewBook()),
     n: () => viewNode(route.arg),
     p: () => viewPage(route.arg),
     papers: () => viewPapers(),
