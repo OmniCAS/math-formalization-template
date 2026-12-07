@@ -363,7 +363,7 @@ Next:
      fetch, or copy it from a project on the same Mathlib tag and set its "name" to "${lib}".`}
   2. Build: \`cd lean && lake build\`. Lean builds may run on another machine (a build server with a
      shared, already-built Mathlib: \`npm run lean:overrides -- <packages dir>\`); see
-     .claude/skills/formalization-site/SKILL.md.
+     .claude/skills/formalization-site/references/lean-workflow.md.
   3. npm run check && npm run dev
   4. Write the nodes in content/nodes.yaml (see the skill).
 `);

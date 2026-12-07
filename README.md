@@ -53,12 +53,15 @@ Lean 工程在 `lean/`：`lake build` 构建，`scripts/comparator/setup.sh` 准
 npm run init -- --slug my-theorem --repo OmniCAS/my-theorem --library MyTheorem --title-zh "我的定理" --title-en "My theorem" --mathlib v4.35.0
 ```
 
-可选参数：`--goal <节点 id>`（主定理节点的 id，默认 `main-theorem`），`--mathlib <rev>`（加上 Mathlib 依赖；`<rev>` 是 `v4.x.y` 时工具链随之设为 `leanprover/lean4:<rev>`，否则要给 `--toolchain`），`--toolchain <工具链>`，`--port <n>`。初始化之后、第一次构建之前要有 `lean/lake-manifest.json`：在能联网的机器上 `lake update` 一次，或从同一 Mathlib 版本的项目复制并改掉 `name`。init 写下 `.template.json`（模板仓库、提交号、模板管理的文件），以后用 `npm run template:update -- <模板目录>` 拉新版模板：它只覆盖 `src/`、`scripts/`、`lean/scripts/`、`index.html`、`vite.config.js` 与 skill，合并 `package.json` 的脚本与依赖，不碰内容、论文与 Lean 源码；之后运行 `npm install`（依赖变了时）、`npm run lean:status`、`npm run check`。
+可选参数：`--goal <节点 id>`（主定理节点的 id，默认 `main-theorem`）、`--mathlib <版本>`（加上 Mathlib 依赖，工具链设成同一版本）、`--toolchain <工具链>`、`--port <n>`。用了 `--mathlib` 的话，第一次构建之前要补上 `lean/lake-manifest.json`。
+
+模板以后有了新版本，在项目里运行 `npm run template:update -- <模板目录>`：它只换 `src/`、`scripts/`、`lean/scripts/`、`index.html`、`vite.config.js` 与 skill，合并 `package.json` 的脚本与依赖，不碰内容、论文与 Lean 源码，并在 `.template.json` 里记下模板的提交号。
 
 之后怎么配置、各阶段改哪些文件、写作规则，都在 skill 里：
 
 - [`.claude/skills/formalization-site/SKILL.md`](.claude/skills/formalization-site/SKILL.md)：流程与规则
 - [`.claude/skills/formalization-site/references/data-model.md`](.claude/skills/formalization-site/references/data-model.md)：字段、状态判定、文件格式
+- [`.claude/skills/formalization-site/references/lean-workflow.md`](.claude/skills/formalization-site/references/lean-workflow.md)：可信部分、Mathlib、在另一台机器上构建、comparator
 
 在这个仓库里开 Claude Code 会话，skill 会被自动发现。
 

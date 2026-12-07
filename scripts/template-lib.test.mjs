@@ -5,7 +5,7 @@ import { isOwned, mergePackageJson, ownedFiles, planUpdate, siteSlug, templateRe
 
 test("owned paths", () => {
   for (const file of ["src/main.js", "scripts/lib/x.mjs", "lean/scripts/comparator/run.sh", "index.html", "vite.config.js", ".claude/skills/formalization-site/SKILL.md"]) assert.ok(isOwned(file), file);
-  for (const file of ["site.yaml", "content/nodes.yaml", "paper/main.tex", "public/x.pdf", "lean/Demo/Defs.lean", "lean/comparator/g.json", "README.md", "AGENTS.md", ".gitignore", "package.json", ".claude/skills/other/SKILL.md", "srcx/a.js", "index.html.bak"]) assert.ok(!isOwned(file), file);
+  for (const file of ["site.yaml", "content/nodes.yaml", "paper/main.tex", "public/x.pdf", "lean/Demo/Defs.lean", "lean/comparator/g.json", "README.md", "AGENTS.md", ".gitignore", "package.json", ".claude/skills/other/SKILL.md", "srcx/a.js", "index.html.bak", "src/../site.yaml", "scripts/../../x"]) assert.ok(!isOwned(file), file);
   assert.deepEqual(ownedFiles(["src/b.js", "src/a.js", "site.yaml", "scripts/init.mjs", "src/.DS_Store", "scripts/__pycache__/x.pyc"]), ["scripts/init.mjs", "src/a.js", "src/b.js"]);
   assert.deepEqual(ownedFiles(["scripts/init.mjs", "scripts/check.mjs"], { withInit: false }), ["scripts/check.mjs"]);
 });

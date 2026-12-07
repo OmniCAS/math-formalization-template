@@ -14,7 +14,8 @@ export const OWNED_PATHS = ["src/", "scripts/", "lean/scripts/", "index.html", "
 export const PACKAGE_SECTIONS = ["scripts", "dependencies", "devDependencies"];
 const JUNK = new Set([".DS_Store", "__pycache__", "node_modules"]);
 
-export const isOwned = file => OWNED_PATHS.some(prefix => (prefix.endsWith("/") ? file.startsWith(prefix) : file === prefix));
+/** A relative path inside an owned path. Paths with a `..` segment are never owned: .template.json is read back from disk. */
+export const isOwned = file => !file.split("/").includes("..") && OWNED_PATHS.some(prefix => (prefix.endsWith("/") ? file.startsWith(prefix) : file === prefix));
 const isJunk = file => file.split("/").some(part => JUNK.has(part));
 
 /**
