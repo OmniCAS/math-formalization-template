@@ -20,7 +20,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathS
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-import { mergePackageJson, ownedFiles, planUpdate, RECORD_FILE, repositoryFiles, siteSlug, TEMPLATE_SLUG, templateRecord } from "./lib/template-lib.mjs";
+import { isGitRoot, mergePackageJson, ownedFiles, planUpdate, RECORD_FILE, repositoryFiles, siteSlug, TEMPLATE_SLUG, templateRecord } from "./lib/template-lib.mjs";
 
 const fail = message => { console.error(`template:update: ${message}`); process.exit(1); };
 const { values: args, positionals } = parseArgs({
@@ -40,8 +40,9 @@ if (siteSlug(readFileSync(path.join(template, "site.yaml"), "utf8")) !== TEMPLAT
 /* ---------------------------------------------------------------- the template version */
 
 const git = (...gitArgs) => spawnSync("git", ["-C", template, ...gitArgs], { encoding: "utf8" });
+if (!isGitRoot(template)) fail(`${template} is not a git checkout (its own repository)`);
 const head = git("rev-parse", "HEAD");
-if (head.status !== 0) fail(`${template} is not a git checkout`);
+if (head.status !== 0) fail(`${template} has no commit`);
 const dirty = git("status", "--porcelain").stdout.trim() !== "";
 if (dirty && !args["allow-dirty"]) fail(`${template} has uncommitted changes; commit them or pass --allow-dirty`);
 const commit = `${head.stdout.trim()}${dirty ? "-dirty" : ""}`;

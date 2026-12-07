@@ -2,7 +2,7 @@
 // the template version a project was last updated from (.template.json), and the pure parts of
 // `npm run template:update` (scripts/template-update.mjs) and of `npm run init`. No dependencies.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 
 export const TEMPLATE_REPOSITORY = "OmniCAS/math-formalization-template";
@@ -26,12 +26,18 @@ export function ownedFiles(files, { withInit = true } = {}) {
   return [...new Set(files)].filter(file => isOwned(file) && !isJunk(file) && (withInit || file !== "scripts/init.mjs")).sort();
 }
 
+/** Whether `dir` is the top level of a git working tree (not a folder inside another repository). */
+export function isGitRoot(dir) {
+  const run = spawnSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], { encoding: "utf8" });
+  return run.status === 0 && realpathSync(run.stdout.trim()) === realpathSync(dir);
+}
+
 /**
  * The files of a directory that git would commit (tracked and untracked, not ignored) that exist
  * on disk; without git, every file found by walking the owned paths.
  */
 export function repositoryFiles(dir) {
-  const run = spawnSync("git", ["-C", dir, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" });
+  const run = isGitRoot(dir) ? spawnSync("git", ["-C", dir, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" }) : { status: 1 };
   if (run.status === 0) return run.stdout.split("\0").filter(file => file && existsSync(path.join(dir, file)));
   const found = [];
   const walk = rel => {

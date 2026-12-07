@@ -26,7 +26,7 @@ import { parseArgs } from "node:util";
 
 import yaml from "js-yaml";
 
-import { ownedFiles, RECORD_FILE, repositoryFiles, TEMPLATE_SLUG, templateRecord } from "./lib/template-lib.mjs";
+import { isGitRoot, ownedFiles, RECORD_FILE, repositoryFiles, TEMPLATE_SLUG, templateRecord } from "./lib/template-lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -89,6 +89,7 @@ const englishRequired = current.englishRequired ?? "all";
 // template (a remote named …/math-formalization-template) whose template-owned files are unchanged.
 // A repository made with GitHub's "Use this template" starts a new history: commit null.
 function templateCommit() {
+  if (!isGitRoot(root)) return null;
   const git = (...gitArgs) => spawnSync("git", ["-C", root, ...gitArgs], { encoding: "utf8" });
   const head = git("rev-parse", "HEAD");
   if (head.status !== 0) return null;
@@ -353,9 +354,13 @@ console.log(`
 init: ${args.slug} is ready (Lean library ${lib}, goal ${goal}, ${args.mathlib != null ? `Mathlib ${args.mathlib}, ` : ""}port ${args.port}).
   ${RECORD_FILE}: template commit ${commit ?? "unknown (null)"}
 Next:
-  1. lean/lake-manifest.json must exist before the first build${args.mathlib != null ? " (init removed the template's, which has no Mathlib)" : ""}:
+  1. lean/lake-manifest.json must exist before the first build. ${args.mathlib != null
+    ? `init removed the template's (it has no Mathlib):
      make it once with \`cd lean && lake update\` on a machine that may fetch, or copy it from a
-     project on the same Mathlib tag and set its "name" to "${lib}"; commit it.
+     project on the same Mathlib tag and set its "name" to "${lib}"; commit it.`
+    : `The template's (no dependencies) is kept, renamed.
+     When you add Mathlib, make it again once with \`cd lean && lake update\` on a machine that may
+     fetch, or copy it from a project on the same Mathlib tag and set its "name" to "${lib}".`}
   2. Build: \`cd lean && lake build\`. Lean builds may run on another machine (a build server with a
      shared, already-built Mathlib: \`npm run lean:overrides -- <packages dir>\`); see
      .claude/skills/formalization-site/SKILL.md.
