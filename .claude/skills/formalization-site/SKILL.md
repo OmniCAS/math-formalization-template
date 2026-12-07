@@ -32,8 +32,8 @@ description: 搭建或更新数学形式化项目的网站：一本书（book）
 
 ## 从模板起一个新站
 
-1. 克隆本仓库，把 remote 换成新仓库（或用 GitHub 的 Use this template），`npm install`。第一个提交保持模板原样，初始化单独提交，历史里就看得出哪些来自模板。
-2. 运行一次初始化：
+1. 克隆本仓库，`npm install`。先不要改 remote：初始化靠它认出这是模板的克隆，才能记下模板的提交号。（用 GitHub 的 Use this template 建的仓库也可以，只是提交号记为未知，第一次同步模板时补上。）
+2. 运行一次初始化，单独提交，然后把 remote 换成新仓库：
 
    ```bash
    npm run init -- --slug my-theorem --repo OmniCAS/my-theorem --library MyTheorem --title-zh "我的定理" --title-en "My theorem" --port 10380 --goal my-theorem --mathlib v4.35.0
