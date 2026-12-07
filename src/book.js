@@ -113,9 +113,13 @@ function outline(headings) {
   return `<section class="card-sec outline"><h4>${tr("本页提纲", "On this page")}</h4><ol>${headings.map(h => `<li><button type="button" class="link-button" data-scroll="${h.id}">${h.html}</button></li>`).join("")}</ol></section>`;
 }
 
-function bodyHTML(name) {
+function bodyHTML(name, { prose = false } = {}) {
   const body = pageBody(name);
-  if (!body) return { html: `<p class="quiet-note">${tr("本节正文尚未撰写，目前只有陈述、依赖与出处。", "This section has not been written yet; for now it has the statement, the dependencies and the sources.")}</p>`, headings: [] };
+  if (!body) {
+    const note = prose ? tr("本节正文尚未撰写。", "This section has not been written yet.")
+      : tr("本节正文尚未撰写，目前只有陈述、依赖与出处。", "This section has not been written yet; for now it has the statement, the dependencies and the sources.");
+    return { html: `<p class="quiet-note">${note}</p>`, headings: [] };
+  }
   const { html, headings } = renderMarkdown(body.source, resolve);
   const note = body.fallback ? `<p class="quiet-note">${tr("", "This section has no English version yet; the Chinese text is shown.")}</p>` : "";
   return { html: `${note}<div class="prose">${html}</div>`, headings };
@@ -170,6 +174,6 @@ export function viewNode(id) {
 export function viewPage(name) {
   const entry = sectionOfPage(name);
   if (!entry && !pageBody(name)) return null;
-  const { html, headings } = bodyHTML(name);
+  const { html, headings } = bodyHTML(name, { prose: true });
   return frame(entry, `${crumbs(entry)}<h1>${num(entry?.number)}${mathText(entry?.title ?? name)}</h1>${html}${pager(entry)}`, outline(headings));
 }

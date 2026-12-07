@@ -10,7 +10,7 @@ import yaml from "js-yaml";
 import katex from "katex";
 
 import { findCycle } from "../src/graph-model.js";
-import { englishRequiredPages, nodeLinkIds } from "./lib/content-lib.mjs";
+import { englishRequiredPages, nodeLinkIds, pageSectionProblems, routeProblem } from "./lib/content-lib.mjs";
 import { exportFromDisk, STATUSES } from "./lib/lean-status-lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,10 +56,9 @@ for (const id of site.mainline ?? []) if (!ids.has(id)) error(`site.yaml: mainli
 /* ---------------------------------------------------------------- book */
 const placed = new Set(), chapterIds = new Set(), bookPages = new Set();
 const pageSection = (entry, where) => {
-  if (!entry.page) { error(`${where}: a section is a node id or { page, title }`); return; }
+  for (const { level, message } of pageSectionProblems(entry, new Set([...zhPages, ...enPages]))) (level === "error" ? error : warn)(`${where}: ${message}`);
+  if (!entry.page) return;
   bookPages.add(entry.page);
-  if (!zhPages.has(entry.page) && !enPages.has(entry.page)) error(`${where}: page file content/book/${entry.page}.md is missing`);
-  if (!entry.title?.zh) error(`${where}: page ${entry.page} has no title.zh`);
 };
 if (book.intro) pageSection(book.intro, "book.yaml: intro");
 for (const part of book.parts ?? []) {
@@ -99,24 +98,8 @@ function checkText(where, value) {
   // Node links are resolved outside formulas only (as in src/markdown.js): k[[t]] is not a link.
   for (const id of nodeLinkIds(source)) if (!ids.has(id)) error(`${where}: [[${id}]] is not a node`);
   for (const match of source.matchAll(/\]\((#\/[^)\s]*)\)/g)) {
-    const problem = routeProblem(match[1]);
+    const problem = routeProblem(match[1], { chapterIds, nodeIds: ids, pages: new Set([...zhPages, ...enPages, ...bookPages]), paperIds });
     if (problem) error(`${where}: link ${match[1]}: ${problem}`);
-  }
-}
-function routeProblem(href) {
-  const [pathPart, query = ""] = href.slice(2).split("?");
-  const [name = "", arg, extra] = pathPart.split("/").filter(Boolean);
-  if (extra) return "unknown route";
-  const params = new URLSearchParams(query);
-  switch (name) {
-    case "": return arg ? "unknown route" : null;
-    case "book": return arg && !chapterIds.has(arg) ? `no chapter ${arg}` : null;
-    case "n": return ids.has(arg) ? null : `no node ${arg}`;
-    case "p": return zhPages.has(arg) || enPages.has(arg) ? null : `no page ${arg}`;
-    case "dag": return params.get("n") && !ids.has(params.get("n")) ? `no node ${params.get("n")}` : arg ? "unknown route" : null;
-    case "papers": case "lean": return arg ? "unknown route" : null;
-    case "paper": return paperIds.has(arg) ? null : `no paper ${arg}`;
-    default: return "unknown route";
   }
 }
 const both = (where, value) => { if (value && typeof value === "object") { checkText(`${where}.zh`, value.zh); checkText(`${where}.en`, value.en); } else checkText(where, value); };

@@ -37,3 +37,37 @@ export function englishRequiredPages(setting, { pages, nodeIds, goal, mainline =
   }
   return { required: new Set(all), problems: [`englishRequired: ${JSON.stringify(setting)} is not all, mainline, none or a list of node ids and page names`] };
 }
+
+/**
+ * Problems of a prose section `{ page, title }` of content/book.yaml, given the names of the page
+ * files that exist (zh or en): [{ level: "error"|"warning", message }]. A page whose file is not
+ * written yet is only a warning: the site shows it with the "not written yet" notice.
+ */
+export function pageSectionProblems(entry, files) {
+  if (!entry?.page) return [{ level: "error", message: "a section is a node id or { page, title }" }];
+  const problems = [];
+  if (!files.has(entry.page)) problems.push({ level: "warning", message: `page ${entry.page} has no file content/book/${entry.page}.md yet (the page shows "not written yet")` });
+  if (!entry.title?.zh) problems.push({ level: "error", message: `page ${entry.page} has no title.zh` });
+  return problems;
+}
+
+/**
+ * What is wrong with an in-site link `#/…`, or null. `pages`: the prose pages (files and the
+ * `{ page }` entries of book.yaml, written or not).
+ */
+export function routeProblem(href, { chapterIds, nodeIds, pages, paperIds }) {
+  const [pathPart, query = ""] = href.slice(2).split("?");
+  const [name = "", arg, extra] = pathPart.split("/").filter(Boolean);
+  if (extra) return "unknown route";
+  const params = new URLSearchParams(query);
+  switch (name) {
+    case "": return arg ? "unknown route" : null;
+    case "book": return arg && !chapterIds.has(arg) ? `no chapter ${arg}` : null;
+    case "n": return nodeIds.has(arg) ? null : `no node ${arg}`;
+    case "p": return pages.has(arg) ? null : `no page ${arg}`;
+    case "dag": return params.get("n") && !nodeIds.has(params.get("n")) ? `no node ${params.get("n")}` : arg ? "unknown route" : null;
+    case "papers": case "lean": return arg ? "unknown route" : null;
+    case "paper": return paperIds.has(arg) ? null : `no paper ${arg}`;
+    default: return "unknown route";
+  }
+}
