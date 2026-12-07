@@ -1,5 +1,5 @@
 // Everything the views read: the node table, the papers, the paper's labels, the Lean export and
-// the body pages, with the six statuses. Files are bundled by Vite (`?raw`, JSON, glob).
+// the body pages, with the seven statuses. Files are bundled by Vite (`?raw`, JSON, glob).
 import yaml from "js-yaml";
 
 import nodesSource from "../content/nodes.yaml?raw";
@@ -27,20 +27,20 @@ export function pageBody(name) {
 
 /* ---------------------------------------------------------------- statuses and kinds */
 
-export const STATUSES = ["certified", "proved", "stated", "planned", "library", "informal"];
+export const STATUSES = ["certified", "proved", "defined", "stated", "planned", "library", "informal"];
+/** The statuses the progress bar counts; definitions, library and informal nodes are reported apart. */
+export const PROGRESS_STATUSES = ["certified", "proved", "stated", "planned"];
 const STATUS_LABELS = {
   certified: ["已认证", "Certified"],
   proved: ["已证明", "Proved"],
+  defined: ["已定义", "Defined"],
   stated: ["已陈述", "Stated"],
   planned: ["未开始", "Not started"],
   library: ["库中已有", "In the library"],
   informal: ["不形式化", "Not formalized"],
 };
-/** The label of a status; "proved" reads "defined" for definitions. */
-export function statusLabel(status, kind) {
-  if (status === "proved" && kind === "definition") return tr("已定义", "Defined");
-  return tr(...(STATUS_LABELS[status] ?? [status, status]));
-}
+/** The label of a status. */
+export const statusLabel = status => tr(...(STATUS_LABELS[status] ?? [status, status]));
 const KINDS = {
   definition: ["定义", "Definition"], lemma: ["引理", "Lemma"], proposition: ["命题", "Proposition"],
   theorem: ["定理", "Theorem"], corollary: ["推论", "Corollary"], conjecture: ["猜想", "Conjecture"],
@@ -74,10 +74,10 @@ export const nodeStatus = id => formalization.nodes?.[id]?.status ?? "planned";
 export const ancestors = id => reach(id, current => depsMap.get(current) ?? []);
 export const descendants = id => reach(id, current => nodeById.get(current)?.usedBy ?? []);
 
-/** Counts by status, and the nodes to be formalized (all but library and informal). */
+/** Counts by status. */
 export function statusCounts(ids = nodes.map(node => node.id)) {
   const counts = Object.fromEntries(STATUSES.map(status => [status, 0]));
-  for (const id of ids) counts[nodeStatus(id)]++;
+  for (const id of ids) counts[nodeStatus(id)] = (counts[nodeStatus(id)] ?? 0) + 1;
   return counts;
 }
 

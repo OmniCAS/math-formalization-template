@@ -9,7 +9,8 @@ import { githubUrl, LEAN_DIR, site } from "./site.js";
 
 const MEANING = {
   certified: ["已证明，声明列在某个 comparator 配置里，comparator 对当前这份源码的核对通过。这是唯一由机器核对过的结论。", "Proved, listed in a comparator configuration, and comparator passed on exactly the current sources. The only status checked by a machine."],
-  proved: ["Challenge/ 之外有一处不含 sorry 的证明（定义类声明写出来就算，显示为“已定义”）。这只是源码的文本检查：它依赖的引理可能还有 sorry。", "Outside Challenge/ there is a proof without sorry (a definition counts once written, shown as “Defined”). This is only a text check of the sources: lemmas it uses may still contain sorry."],
+  proved: ["Challenge/ 之外有一处不含 sorry 的证明。这只是源码的文本检查：它依赖的引理可能还有 sorry。", "Outside Challenge/ there is a proof without sorry. This is only a text check of the sources: lemmas it uses may still contain sorry."],
+  defined: ["定义类声明（def、structure、inductive、abbrev、class、instance）已经写出，不含 sorry。定义是可信部分，comparator 不核对它，所以没有“已认证”这一档；进度条不计入定义，单独列出条数。", "A definition (def, structure, inductive, abbrev, class, instance) is written out without sorry. Definitions are the trusted part and comparator does not check them, so they are never certified; the progress bar leaves them out and gives their number apart."],
   stated: ["声明已在源码里，但每一处证明都是 sorry（通常只在 Challenge/ 里）；axiom 也算这一档。", "The declaration is in the sources but every proof of it is sorry (usually only in Challenge/); an axiom counts here too."],
   planned: ["还没有 Lean 声明，或列出的声明在源码里还找不到。", "No Lean declaration yet, or the listed declaration is not in the sources yet."],
   library: ["没有本项目的声明，直接用 Lean 库里已有的。", "No declaration of this project; the Lean library already has it."],
@@ -29,7 +30,7 @@ function declarationsCell(node) {
 function rows(list) {
   return list.map(({ id, number }) => {
     const node = nodeById.get(id);
-    return `<tr><td class="num">${escapeHTML(number)}</td><td>${statusDot(nodeStatus(id), node.kind)}<a href="#/n/${id}">${mathText(node.title)}</a></td><td>${escapeHTML(kindLabel(node.kind))}</td><td>${statusChip(nodeStatus(id), node.kind)}</td><td class="decls">${declarationsCell(node)}</td></tr>`;
+    return `<tr><td class="num">${escapeHTML(number)}</td><td>${statusDot(nodeStatus(id))}<a href="#/n/${id}">${mathText(node.title)}</a></td><td>${escapeHTML(kindLabel(node.kind))}</td><td>${statusChip(nodeStatus(id))}</td><td class="decls">${declarationsCell(node)}</td></tr>`;
   }).join("");
 }
 

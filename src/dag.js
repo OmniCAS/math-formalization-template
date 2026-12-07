@@ -108,7 +108,7 @@ function mountGraph(container, ids, { onTap }) {
 
 /** The panel when nothing is selected: how to read the board, then the nodes by status. */
 function panelHome() {
-  const order = ["stated", "planned", "proved", "certified", "library", "informal"];
+  const order = ["stated", "planned", "proved", "certified", "defined", "library", "informal"];
   const groups = order.map(status => {
     const list = nodes.filter(node => nodeStatus(node.id) === status);
     if (!list.length) return "";

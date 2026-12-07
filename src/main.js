@@ -30,7 +30,7 @@ function viewHome() {
   const steps = (site.mainline ?? []).filter(id => nodeById.has(id)).map(id => {
     const node = nodeById.get(id);
     return `<li class="step"><a href="#/n/${id}">
-      <span class="step-head">${statusDot(nodeStatus(id), node.kind)}<span class="muted small">${escapeHTML(kindLabel(node.kind))}</span><strong>${mathText(node.title)}</strong></span>
+      <span class="step-head">${statusDot(nodeStatus(id))}<span class="muted small">${escapeHTML(kindLabel(node.kind))}</span><strong>${mathText(node.title)}</strong></span>
       <span class="step-text">${mathText(node.statement)}</span></a></li>`;
   }).join("");
   const contents = parts.map(part => `<div class="home-part"><h3>${escapeHTML(`${part.label} · ${part.title}`)}</h3><ul>${part.chapters.map(chapter =>
@@ -98,7 +98,7 @@ function showResults() {
   const hits = searchNodes(searchInput.value).slice(0, 12);
   searchBox.hidden = !searchInput.value.trim();
   searchBox.innerHTML = hits.length
-    ? hits.map(node => `<a href="#/n/${node.id}">${statusDot(nodeStatus(node.id), node.kind)}<span><strong>${mathText(node.title)}</strong><small>${mathText(node.statement)}</small></span></a>`).join("")
+    ? hits.map(node => `<a href="#/n/${node.id}">${statusDot(nodeStatus(node.id))}<span><strong>${mathText(node.title)}</strong><small>${mathText(node.statement)}</small></span></a>`).join("")
     : `<p class="muted small">${tr("没有匹配的节点。", "No matching node.")}</p>`;
 }
 searchInput.addEventListener("input", showResults);

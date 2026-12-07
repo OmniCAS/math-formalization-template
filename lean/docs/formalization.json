@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "toolchain": "leanprover/lean4:v4.35.0",
   "library": "Demo",
   "sourcesHash": "38f8638d58aa9ecb6547114e85529440bbccc5b03921e308b69c7f0910dfb1cb",
@@ -23,7 +23,7 @@
   "declarations": {
     "Demo.IsPrime": {
       "keyword": "def",
-      "status": "proved",
+      "status": "defined",
       "config": null,
       "statement": "def IsPrime (p : Nat) : Prop",
       "doc": "A natural number `p` is prime if `p ≥ 2` and its only divisors are `1` and `p`.",
@@ -102,7 +102,7 @@
       "status": "library"
     },
     "prime": {
-      "status": "proved"
+      "status": "defined"
     },
     "strong-induction": {
       "status": "library"
@@ -154,7 +154,8 @@
   ],
   "counts": {
     "certified": 1,
-    "proved": 2,
+    "proved": 1,
+    "defined": 1,
     "stated": 2,
     "planned": 3,
     "library": 4,

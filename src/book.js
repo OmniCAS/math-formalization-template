@@ -67,7 +67,7 @@ const num = value => (value ? `<span class="num">${escapeHTML(value)}</span>` : 
 /** One entry of a list of sections: number, status dot, title. */
 function entryLink(entry, current) {
   const node = entry.kind === "node" ? nodeById.get(entry.key) : null;
-  const dot = node ? statusDot(nodeStatus(node.id), node.kind) : `<span class="dot none"></span>`;
+  const dot = node ? statusDot(nodeStatus(node.id)) : `<span class="dot none"></span>`;
   return `<a href="${entry.href}"${entry === current ? ' class="current" aria-current="page"' : ""}>${num(entry.number)}${dot}<span>${mathText(entry.title)}</span></a>`;
 }
 
@@ -142,7 +142,7 @@ export function viewChapter(id) {
   if (!chapter) return null;
   const sections = chapter.sections.map(entry => {
     const node = entry.kind === "node" ? nodeById.get(entry.key) : null;
-    return `<li>${entryLink(entry)}${node ? `${statusChip(nodeStatus(node.id), node.kind)}<div class="muted small">${mathText(node.statement)}</div>` : ""}</li>`;
+    return `<li>${entryLink(entry)}${node ? `${statusChip(nodeStatus(node.id))}<div class="muted small">${mathText(node.statement)}</div>` : ""}</li>`;
   }).join("");
   return frame(chapter, `${crumbs(chapter)}
     <h1>${num(chapter.label)}${mathText(chapter.title)}</h1>

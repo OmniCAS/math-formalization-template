@@ -1,14 +1,14 @@
 // Pure functions behind `npm run lean:status` (scripts/lean-status.mjs) and
 // `lean/scripts/comparator/run-all.sh` (scripts/record-comparator.mjs): reading Lean declarations
-// out of the sources, the checksum of the sources, and the derivation of the six statuses.
+// out of the sources, the checksum of the sources, and the derivation of the seven statuses.
 // The rules are those of .claude/skills/formalization-site/references/data-model.md.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-export const STATUSES = ["certified", "proved", "stated", "planned", "library", "informal"];
-/** Strength of a formalization status: planned < stated < proved < certified. */
-const RANK = { planned: 0, stated: 1, proved: 2, certified: 3 };
+export const STATUSES = ["certified", "proved", "defined", "stated", "planned", "library", "informal"];
+/** Strength of a formalization status: planned < stated < defined = proved < certified. */
+const RANK = { planned: 0, stated: 1, defined: 2, proved: 2, certified: 3 };
 const DEFINITION_KEYWORDS = new Set(["def", "structure", "inductive", "abbrev", "class", "instance", "opaque", "class inductive"]);
 const THEOREM_KEYWORDS = new Set(["theorem", "lemma", "axiom"]);
 const MODIFIERS = "(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|scoped|local)\\s+)*";
@@ -155,13 +155,19 @@ export function sourcesHash(dir) {
 
 /**
  * Status of one declaration from its occurrences [{ file, keyword, sorry }]:
- *   none → planned; a definition keyword → proved; an occurrence outside Challenge/ without
- *   `sorry` → proved, and certified when `certified` (listed in a passing, fresh comparator
- *   configuration); otherwise (all `sorry`, or `axiom`) → stated.
+ *   none → planned;
+ *   a definition keyword (def, structure, inductive, abbrev, class, instance, opaque) → defined
+ *   when one occurrence is written out without `sorry`, otherwise stated (definitions are the
+ *   trusted part: never proved, never certified);
+ *   an occurrence outside Challenge/ without `sorry` → proved, and certified when `certified`
+ *   (listed in a passing, fresh comparator configuration); otherwise (all `sorry`, or `axiom`) →
+ *   stated.
  */
 export function declarationStatus(occurrences, { certified = false } = {}) {
   if (!occurrences.length) return "planned";
-  if (occurrences.some(o => DEFINITION_KEYWORDS.has(o.keyword))) return "proved";
+  if (occurrences.some(o => DEFINITION_KEYWORDS.has(o.keyword))) {
+    return occurrences.some(o => DEFINITION_KEYWORDS.has(o.keyword) && !o.sorry) ? "defined" : "stated";
+  }
   const proved = occurrences.some(o => o.keyword !== "axiom" && !o.sorry && !o.file.startsWith("Challenge/"));
   if (!proved) return "stated";
   return certified ? "certified" : "proved";
@@ -227,7 +233,7 @@ export function buildExport({ nodes, files, configs, results, hash, toolchain, l
     counts[status]++;
   }
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     toolchain,
     library,
     sourcesHash: hash,

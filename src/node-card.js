@@ -1,42 +1,43 @@
 // The node card: one component for the book's right column, the progress board's panel and the
 // paper reader's panel; and the side panel with its back stack. Content opened from a side panel
 // opens in that panel (links carry `data-node`); only "open in the book" leaves the page.
-import { formalization, kindLabel, kindNumber, nodeById, nodeStatus, ownPaper, paperById, paperLabel, statusLabel } from "./data.js";
+import { formalization, kindLabel, kindNumber, nodeById, nodeStatus, ownPaper, paperById, paperLabel, PROGRESS_STATUSES, statusLabel } from "./data.js";
 import { tr } from "./i18n.js";
 import { escapeHTML, mathText } from "./markdown.js";
 import { githubUrl, LEAN_DIR } from "./site.js";
 
 const DEFINITION_KEYWORDS = new Set(["def", "structure", "inductive", "abbrev", "class", "instance", "opaque", "class inductive"]);
 
-export const statusChip = (status, kind) => `<span class="chip st st-${status}">${escapeHTML(statusLabel(status, kind))}</span>`;
+export const statusChip = status => `<span class="chip st st-${status}">${escapeHTML(statusLabel(status))}</span>`;
 export const kindChip = kind => `<span class="chip kind">${escapeHTML(kindLabel(kind))}</span>`;
-export const statusDot = (status, kind) => `<span class="dot st-${status}" title="${escapeHTML(statusLabel(status, kind))}"></span>`;
+export const statusDot = status => `<span class="dot st-${status}" title="${escapeHTML(statusLabel(status))}"></span>`;
 
 /** A link to a node: status dot and title; `data-node` lets a side panel keep it inside. */
 export function nodeLink(id) {
   const node = nodeById.get(id);
   if (!node) return `<span class="missing">${escapeHTML(id)}</span>`;
-  return `<a class="node-link" href="#/n/${id}" data-node="${id}">${statusDot(nodeStatus(id), node.kind)}<span>${mathText(node.title)}</span></a>`;
+  return `<a class="node-link" href="#/n/${id}" data-node="${id}">${statusDot(nodeStatus(id))}<span>${mathText(node.title)}</span></a>`;
 }
 
 /** The chips of a node: kind, status, and the status note. */
 export function nodeChips(node) {
-  return `<div class="chips">${kindChip(node.kind)}${statusChip(nodeStatus(node.id), node.kind)}${node.note ? `<span class="status-note">${mathText(node.note)}</span>` : ""}</div>`;
+  return `<div class="chips">${kindChip(node.kind)}${statusChip(nodeStatus(node.id))}${node.note ? `<span class="status-note">${mathText(node.note)}</span>` : ""}</div>`;
 }
 
 /**
- * The progress bar over the nodes to be formalized (certified, proved, stated, planned), with
- * counts; library and informal nodes are mentioned in the caption.
+ * The progress bar over the nodes still to be proved or already proved (certified, proved,
+ * stated, planned), with counts. Definitions are a separate figure next to it, not a segment;
+ * library and informal nodes are mentioned in the caption.
  */
 export function progressHTML(counts) {
-  const parts = ["certified", "proved", "stated", "planned"];
-  const total = parts.reduce((sum, status) => sum + counts[status], 0);
+  const parts = PROGRESS_STATUSES;
+  const total = parts.reduce((sum, status) => sum + (counts[status] ?? 0), 0);
   const bar = parts.filter(status => counts[status]).map(status => `<span class="seg st-${status}" style="flex-grow:${counts[status]}" title="${escapeHTML(statusLabel(status))} ${counts[status]}"></span>`).join("");
   const keys = parts.map(status => `<span><span class="dot st-${status}"></span>${escapeHTML(statusLabel(status))} ${counts[status]}</span>`).join("");
   const extra = tr(`另有 ${counts.library} 个节点库中已有，${counts.informal} 个不形式化，不计入进度。`, `Not counted: ${counts.library} in the library, ${counts.informal} not to be formalized.`);
   return `<div class="progress">
     <div class="progress-bar" role="img" aria-label="${tr(`共 ${total} 个待形式化节点`, `${total} nodes to formalize`)}">${bar}</div>
-    <div class="progress-keys">${keys}<span class="muted">/ ${total}</span></div>
+    <div class="progress-keys">${keys}<span class="muted">/ ${total}</span>${counts.defined ? `<span class="progress-defs"><span class="dot st-defined"></span>${escapeHTML(tr(`定义 ${counts.defined} 条`, `${counts.defined} definition${counts.defined === 1 ? "" : "s"}`))}</span>` : ""}</div>
     <p class="muted small">${extra}</p>
   </div>`;
 }
@@ -56,7 +57,7 @@ function leanHTML(node) {
       return `<a href="${githubUrl(`${LEAN_DIR}/${o.file}`, o.line)}" target="_blank" rel="noopener">${role} · ${escapeHTML(o.file)}:${o.line}${o.sorry ? " (sorry)" : ""} ↗</a>`;
     }).join("");
     return `<div class="decl">
-      <div class="decl-head"><code>${escapeHTML(name)}</code>${statusChip(decl.status, isDef ? "definition" : null)}</div>
+      <div class="decl-head"><code>${escapeHTML(name)}</code>${statusChip(decl.status)}</div>
       ${decl.statement ? `<pre class="lean-code">${escapeHTML(decl.statement)}</pre>` : ""}
       <div class="decl-links">${links}${decl.config ? `<span class="muted">comparator: ${escapeHTML(decl.config)}</span>` : ""}</div>
     </div>`;

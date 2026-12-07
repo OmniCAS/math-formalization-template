@@ -65,7 +65,13 @@ test("declaration status", () => {
   assert.equal(declarationStatus([challenge]), "stated");
   assert.equal(declarationStatus([{ ...challenge, sorry: false }]), "stated", "a proof inside Challenge/ does not count");
   assert.equal(declarationStatus([{ file: "Demo/Ax.lean", keyword: "axiom", sorry: false }]), "stated");
-  assert.equal(declarationStatus([{ file: "Demo/Defs.lean", keyword: "def", sorry: false }]), "proved");
+  assert.equal(declarationStatus([{ file: "Demo/Defs.lean", keyword: "def", sorry: false }]), "defined");
+  assert.equal(declarationStatus([{ file: "Demo/Defs.lean", keyword: "def", sorry: false }], { certified: true }), "defined", "a definition is never certified");
+  assert.equal(declarationStatus([{ file: "Challenge/X.lean", keyword: "structure", sorry: false }]), "defined", "a definition counts wherever it is written");
+  assert.equal(declarationStatus([{ file: "Demo/Defs.lean", keyword: "def", sorry: true }]), "stated", "a definition with sorry is only stated");
+  for (const keyword of ["structure", "inductive", "abbrev", "class", "instance", "opaque", "class inductive"]) {
+    assert.equal(declarationStatus([{ file: "Demo/Defs.lean", keyword, sorry: false }]), "defined", keyword);
+  }
   assert.equal(declarationStatus([challenge, solution]), "proved");
   assert.equal(declarationStatus([challenge, solution], { certified: true }), "certified");
   assert.equal(declarationStatus([challenge], { certified: true }), "stated");
@@ -73,7 +79,9 @@ test("declaration status", () => {
 
 test("node status: informal, library, planned, weakest theorem-like declaration", () => {
   const decls = {
-    "X.def": { keyword: "def", status: "proved" },
+    "X.def": { keyword: "def", status: "defined" },
+    "X.def2": { keyword: "structure", status: "defined" },
+    "X.holey": { keyword: "def", status: "stated" },
     "X.good": { keyword: "theorem", status: "certified" },
     "X.open": { keyword: "theorem", status: "stated" },
   };
@@ -81,10 +89,24 @@ test("node status: informal, library, planned, weakest theorem-like declaration"
   assert.equal(nodeStatus({ library: [{ name: "Nat.gcd" }] }, decls), "library");
   assert.equal(nodeStatus({}, decls), "planned");
   assert.equal(nodeStatus({ lean: ["X.missing"] }, decls), "planned");
-  assert.equal(nodeStatus({ lean: ["X.def"] }, decls), "proved");
+  assert.equal(nodeStatus({ lean: ["X.def"] }, decls), "defined");
+  assert.equal(nodeStatus({ lean: ["X.def", "X.def2"] }, decls), "defined", "all definitions, all written out");
+  assert.equal(nodeStatus({ lean: ["X.def", "X.holey"] }, decls), "stated", "a definition with sorry weakens a definitions-only node");
+  assert.equal(nodeStatus({ lean: ["X.def", "X.missing"] }, decls), "planned", "a missing name counts as planned");
+  assert.equal(nodeStatus({ lean: ["X.def", "X.open"] }, decls), "stated", "the theorem-like declaration decides");
   assert.equal(nodeStatus({ lean: ["X.def", "X.good"] }, decls), "certified", "the definition does not weaken a certified theorem");
   assert.equal(nodeStatus({ lean: ["X.good", "X.open"] }, decls), "stated");
   assert.equal(nodeStatus({ lean: ["X.good", "X.missing"] }, decls), "planned");
+});
+
+test("export: definitions are counted as defined, schema version 2", () => {
+  const files = [{ file: "D/Defs.lean", source: "namespace D\ndef f : Nat := 1\nstructure S where\n  x : Nat\nend D\n" }];
+  const nodes = [{ id: "f", lean: ["D.f", "D.S"] }, { id: "g", lean: ["D.g"] }, { id: "lib", library: [{ name: "Nat.gcd" }] }];
+  const data = buildExport({ nodes, files, configs: [], results: null, hash: "h", toolchain: "t", library: "D" });
+  assert.equal(data.schemaVersion, 2);
+  assert.equal(data.declarations["D.f"].status, "defined");
+  assert.equal(data.nodes.f.status, "defined");
+  assert.deepEqual(data.counts, { certified: 0, proved: 0, defined: 1, stated: 0, planned: 1, library: 1, informal: 0 });
 });
 
 test("export: a stale hash downgrades certified to proved", () => {
