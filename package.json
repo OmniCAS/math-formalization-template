@@ -9,6 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "lean:status": "node scripts/lean-status.mjs",
     "lean:library": "node scripts/library-check.mjs",
+    "lean:overrides": "node scripts/lake-overrides.mjs",
     "paper": "node scripts/build-paper.mjs",
     "papers": "node scripts/sync-papers.mjs",
     "init": "node scripts/init.mjs",
