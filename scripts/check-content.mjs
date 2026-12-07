@@ -9,6 +9,7 @@ import yaml from "js-yaml";
 import katex from "katex";
 
 import { findCycle } from "../src/graph-model.js";
+import { nodeLinkIds } from "./lib/content-lib.mjs";
 import { exportFromDisk, STATUSES } from "./lib/lean-status-lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -94,7 +95,8 @@ function checkText(where, value) {
     try { katex.renderToString(match[1] ?? match[2], { throwOnError: true, strict: "ignore" }); }
     catch (e) { error(`${where}: formula does not render: ${(match[1] ?? match[2]).trim().slice(0, 60)} (${String(e.message).split("\n")[0].slice(0, 80)})`); }
   }
-  for (const match of source.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)) if (!ids.has(match[1].trim())) error(`${where}: [[${match[1]}]] is not a node`);
+  // Node links are resolved outside formulas only (as in src/markdown.js): k[[t]] is not a link.
+  for (const id of nodeLinkIds(source)) if (!ids.has(id)) error(`${where}: [[${id}]] is not a node`);
   for (const match of source.matchAll(/\]\((#\/[^)\s]*)\)/g)) {
     const problem = routeProblem(match[1]);
     if (problem) error(`${where}: link ${match[1]}: ${problem}`);
